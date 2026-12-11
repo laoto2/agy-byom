@@ -1,9 +1,9 @@
 # agy-byom — BYOM / BYOK for Google Antigravity
 
-[![CI](https://github.com/minhdevtry/agy-byom/actions/workflows/ci.yml/badge.svg)](https://github.com/minhdevtry/agy-byom/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/minhdevtry/agy-byom?sort=semver)](https://github.com/minhdevtry/agy-byom/releases/latest)
+[![CI](https://github.com/laoto2/agy-byom/actions/workflows/ci.yml/badge.svg)](https://github.com/laoto2/agy-byom/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/laoto2/agy-byom?sort=semver)](https://github.com/laoto2/agy-byom/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/minhdevtry/agy-byom?style=social)](https://github.com/minhdevtry/agy-byom/stargazers)
+[![Stars](https://img.shields.io/github/stars/laoto2/agy-byom?style=social)](https://github.com/laoto2/agy-byom/stargazers)
 
 **Bring Your Own Model & Key into Google Antigravity — App 2.0, IDE, and CLI.** Add any OpenAI-compatible or Anthropic Messages model — OpenRouter, DeepSeek, Ollama, vLLM, or your own API — to the **model picker** and **Executor Model** slot, running **side-by-side with native Gemini, Claude, and GPT models**. Your Google OAuth session stays untouched.
 
@@ -65,16 +65,16 @@ Live telemetry, provider management, model discovery, routing, guardrails, and A
 **Linux / macOS:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | bash
+curl -fsSL https://raw.githubusercontent.com/laoto2/agy-byom/main/get.sh | bash
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
-irm https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.ps1 | iex
+irm https://raw.githubusercontent.com/laoto2/agy-byom/main/get.ps1 | iex
 ```
 
-Downloads the latest [release binary](https://github.com/minhdevtry/agy-byom/releases/latest) (checksum-verified), installs the background service + Antigravity integration (App 2.0 / IDE / CLI), and the **BYOM Studio** plugin — all embedded in a single binary.
+Downloads the latest [release binary](https://github.com/laoto2/agy-byom/releases/latest) (checksum-verified), installs the background service + Antigravity integration (App 2.0 / IDE / CLI), and the **BYOM Studio** plugin — all embedded in a single binary.
 
 <details>
 <summary>Build from source instead (Go 1.26+)</summary>
@@ -82,14 +82,14 @@ Downloads the latest [release binary](https://github.com/minhdevtry/agy-byom/rel
 **Linux / macOS:**
 
 ```bash
-git clone https://github.com/minhdevtry/agy-byom.git && cd agy-byom
+git clone https://github.com/laoto2/agy-byom.git && cd agy-byom
 ./install.sh              # or: make setup
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
-git clone https://github.com/minhdevtry/agy-byom.git; cd agy-byom
+git clone https://github.com/laoto2/agy-byom.git; cd agy-byom
 .\install.ps1
 ```
 
@@ -103,7 +103,7 @@ This builds the binary, creates a `0600` config vault, installs the background s
 2. **Providers & APIs** → pick a preset (OpenAI-Compatible, Anthropic, OpenRouter, DeepSeek, Ollama/vLLM) → paste **Base URL** + **API key** → **Fetch models** → **Test**.
 3. **Save & Apply** → restart Antigravity (App 2.0 and/or IDE) once → your models appear in the **model picker** and **Executor Model** dropdown, ready to use alongside native models.
 
-> **Antigravity IDE support:** if the IDE (the VS Code-based editor) is installed, `Save & Apply` also merges two settings into its `settings.json` (`jetski.cloudCodeUrl` + language-server env) so the **same BYOM models appear in the IDE model picker too** — App 2.0 and IDE work side by side. All your existing IDE settings and secrets are preserved, with a one-time `.agy-byom.bak` backup. `agy-byom doctor` reports IDE sync status.
+> **Antigravity IDE support (Windows & Linux/macOS):** `Save & Apply` merges `jetski.cloudCodeUrl` + language-server env into `settings.json` (for legacy LS builds) **and** on Windows generates `%APPDATA%\agy-byom\launch-antigravity-ide.vbs` + a Desktop shortcut **`Antigravity IDE (BYOM)`** (for `Antigravity IDE 1.107+` running `agy.exe --hub`). Launching via **`Antigravity IDE (BYOM)`** automatically ensures the local gateway is running independently and passes `CLOUD_CODE_URL` / `GOOGLE_GEMINI_BASE_URL` / `GEMINI_API_KEY` to `agy.exe --hub` without touching global system env vars. All your existing IDE settings and secrets are preserved, with a one-time `.agy-byom.bak` backup. `agy-byom doctor` reports IDE sync status.
 
 <details>
 <summary>Manual install &amp; optional OMP import</summary>

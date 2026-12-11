@@ -3,7 +3,7 @@ set -euo pipefail
 
 # agy-byom one-liner installer (Linux / macOS).
 #
-#   curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/laoto2/agy-byom/main/get.sh | bash
 #
 # Downloads the latest release binary (no Go toolchain needed), installs the
 # background service + Antigravity integration (App 2.0, IDE, CLI), and the
@@ -14,7 +14,7 @@ set -euo pipefail
 #   AGY_BYOM_VERSION   pin a release tag (default: latest)
 #   AGY_BYOM_BIN_DIR   install dir (default: ~/.local/bin)
 
-REPO="minhdevtry/agy-byom"
+REPO="laoto2/agy-byom"
 BIN_DIR="${AGY_BYOM_BIN_DIR:-${HOME}/.local/bin}"
 BIN_PATH="${BIN_DIR}/agy-byom"
 

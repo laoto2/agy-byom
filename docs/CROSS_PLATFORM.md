@@ -70,12 +70,11 @@
    agy-byom.exe doctor
    ```
    - `install` writes `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\agy-byom.vbs` (runs hidden without a console window) and launches the gateway immediately.
-3. **Launch Antigravity Desktop via gateway:**
-   - `sync-antigravity` generates `%APPDATA%\agy-byom\launch-antigravity.cmd`, which automatically checks:
-     - `%LOCALAPPDATA%\Programs\Antigravity\Antigravity.exe`
-     - `%LOCALAPPDATA%\Antigravity\Antigravity.exe`
-     - `%ProgramFiles%\Antigravity\Antigravity.exe`
-   - Create a shortcut to `launch-antigravity.cmd` to start Antigravity Desktop pre-routed through `http://127.0.0.1:24180` without altering global system environment variables.
+3. **Launch Antigravity IDE / Desktop via gateway:**
+   - `sync-antigravity` generates:
+     - `%APPDATA%\agy-byom\launch-antigravity-ide.cmd` + `launch-antigravity-ide.vbs` (for **Antigravity IDE** `1.107+` using `agy.exe --hub`) — automatically ensures `agy-byom.exe serve` is running, sets `CLOUD_CODE_URL` / `GOOGLE_GEMINI_BASE_URL` / `AICODE_ENDPOINT_URL` / `GEMINI_API_KEY`, and starts `Antigravity IDE.exe` with no console flash.
+     - `%APPDATA%\agy-byom\launch-antigravity.cmd` (for **Antigravity Desktop App 2.0**, with fallback to `Antigravity IDE.exe`).
+   - Both `get.ps1` and `install.ps1` automatically create a **`Antigravity IDE (BYOM)`** shortcut on your Desktop pointing to `launch-antigravity-ide.vbs` (using the official Antigravity IDE icon) so you can launch in 1 click without altering global system environment variables.
 
 ---
 
