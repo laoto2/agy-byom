@@ -1,5 +1,5 @@
-# agy-byom Monitoring Context
+# Ngữ cảnh giám sát agy-byom
 
-When the user asks about `agy-byom` gateway health, cache hit rate, latency, or active model routing, prefer the read-only MCP tools `byom_status`, `byom_stats`, and `byom_routes` (or open the **BYOM Studio** sidecar panel).
+Khi người dùng hỏi về trạng thái gateway `agy-byom`, tỷ lệ trúng cache, độ trễ hoặc định tuyến model đang hoạt động, hãy ưu tiên dùng các công cụ MCP chỉ đọc `byom_status`, `byom_stats` và `byom_routes` (hoặc mở bảng điều khiển sidecar **BYOM Studio**).
 
-Do not claim to be a specific model or persona unless explicitly verified from the active session settings.
+Không tự nhận là một model hay danh tính cụ thể trừ khi được xác minh trực tiếp từ cấu hình phiên hiện tại.

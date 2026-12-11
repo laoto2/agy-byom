@@ -3,7 +3,7 @@
   "args": ["main.mjs"],
   "restart_policy": "always",
   "display_name": "BYOM Studio",
-  "description": "All-in-one BYOM Studio inside Antigravity: configure any provider & API mode (Anthropic Messages / OpenAI-Compatible), manage models & custom headers, tune routing & guardrails, sync Antigravity, and monitor live telemetry without opening an external browser.",
+  "description": "BYOM Studio tất-cả-trong-một ngay trong Antigravity: cấu hình nhà cung cấp & chuẩn API (Anthropic Messages / OpenAI-Compatible), quản lý model & header tùy chỉnh, tinh chỉnh định tuyến & giới hạn an toàn, đồng bộ Antigravity và theo dõi giám sát trực tiếp mà không cần mở trình duyệt ngoài.",
   "has_web_ui": true,
   "agent_permissions": {
     "allows_user_interactions": false

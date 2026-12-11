@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-# One-command installer for agy-byom on Windows (PowerShell).
+# Trình cài đặt từ mã nguồn cho agy-byom trên Windows (PowerShell).
 $RepoDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $BinDir = Join-Path $env:LOCALAPPDATA "agy-byom\bin"
 $BinPath = Join-Path $BinDir "agy-byom.exe"
@@ -8,12 +8,12 @@ $NewBinPath = Join-Path $BinDir "agy-byom.new.exe"
 $OldBinPath = Join-Path $BinDir "agy-byom.exe.old"
 
 if (-not (Get-Command go -ErrorAction SilentlyContinue)) {
-    Write-Error "Go 1.26+ is required to build agy-byom from source."
+    Write-Error "Cần Go 1.26+ để build agy-byom từ mã nguồn."
     exit 1
 }
 
 $TargetArch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "amd64" }
-Write-Host "==> Building agy-byom.exe (windows/$TargetArch)..."
+Write-Host "==> Đang build agy-byom.exe (windows/$TargetArch)..."
 New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
 Push-Location $RepoDir
 try {
@@ -25,30 +25,30 @@ try {
     Pop-Location
 }
 
-if (Test-Path $OldBinPath) { Remove-Item -Force $OldBinPath -ErrorAction SilentlyContinue }
-if (Test-Path $BinPath) { Move-Item -Force $BinPath $OldBinPath }
+Get-ChildItem $BinDir -Filter "agy-byom.exe.old*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+if (Test-Path $BinPath) { Move-Item -Force $BinPath "$BinPath.old.$(Get-Date -Format 'yyyyMMddHHmmss')" }
 Move-Item -Force $NewBinPath $BinPath
-Remove-Item -Force $OldBinPath -ErrorAction SilentlyContinue
-Write-Host "Installed binary: $BinPath"
+Get-ChildItem $BinDir -Filter "agy-byom.exe.old*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+Write-Host "Đã cài đặt binary: $BinPath"
 
-# Add BinDir to User PATH if missing
+# Thêm BinDir vào User PATH nếu chưa có
 $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
 if (-not ($UserPath -split ";" | Where-Object { $_ -eq $BinDir })) {
     $NewPath = if ([string]::IsNullOrWhiteSpace($UserPath)) { $BinDir } else { "$UserPath;$BinDir" }
     [Environment]::SetEnvironmentVariable("Path", $NewPath, "User")
     $env:Path = "$env:Path;$BinDir"
-    Write-Host "Added $BinDir to User PATH."
+    Write-Host "Đã thêm $BinDir vào User PATH."
 }
 
-Write-Host "==> Installing Startup launcher & Antigravity integration..."
+Write-Host "==> Đang cài tự khởi động Windows & tích hợp Antigravity..."
 & $BinPath install --sync
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Host "==> Installing Antigravity plugin (BYOM Studio, MCP, Rules, Skill)..."
+Write-Host "==> Đang cài plugin Antigravity (BYOM Studio, MCP, Rules, Skill)..."
 & $BinPath install-plugin --source (Join-Path $RepoDir "plugin")
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-# Create Desktop shortcut for Antigravity IDE (BYOM) when Antigravity IDE is installed
+# Tạo shortcut Desktop 'Antigravity IDE (BYOM)' nếu máy đã cài Antigravity IDE
 $IdeExe = @(
     (Join-Path $env:LOCALAPPDATA "Programs\Antigravity IDE\Antigravity IDE.exe"),
     (Join-Path $env:LOCALAPPDATA "Antigravity IDE\Antigravity IDE.exe"),
@@ -64,19 +64,19 @@ if ($IdeExe -and (Test-Path $IdeVbs)) {
         $sc.Arguments = "`"$IdeVbs`""
         $sc.WorkingDirectory = Split-Path -Parent $IdeExe
         $sc.IconLocation = "$IdeExe,0"
-        $sc.Description = "Launch Antigravity IDE with agy-byom local gateway"
+        $sc.Description = "Mở Antigravity IDE kèm gateway cục bộ agy-byom"
         $sc.Save()
-        Write-Host "Created Desktop shortcut: $lnkPath"
+        Write-Host "Đã tạo shortcut trên Desktop: $lnkPath"
     } catch {
-        Write-Host "Note: could not create Desktop shortcut automatically: $_"
+        Write-Host "Lưu ý: không thể tự tạo shortcut trên Desktop: $_"
     }
 }
 
-Write-Host "==> Running diagnostics..."
+Write-Host "==> Đang chạy chẩn đoán..."
 & $BinPath doctor
 
 Write-Host ""
-Write-Host "Ready!"
-Write-Host "  1. Close all Antigravity IDE windows and reopen via Desktop shortcut 'Antigravity IDE (BYOM)'"
-Write-Host "     (or open http://127.0.0.1:24180/ui/ in any browser)"
-Write-Host "  2. In BYOM Studio -> Providers & APIs, paste your Base URL & API key, fetch models, and click Save & Apply."
+Write-Host "Hoàn tất!"
+Write-Host "  1. Tắt hẳn mọi cửa sổ Antigravity IDE rồi mở lại qua shortcut 'Antigravity IDE (BYOM)' trên Desktop"
+Write-Host "     (hoặc mở http://127.0.0.1:24180/ui/ bằng trình duyệt)"
+Write-Host "  2. Trong BYOM Studio -> Nhà cung cấp & API, dán Base URL & API key, tải model rồi bấm Lưu & Áp dụng."

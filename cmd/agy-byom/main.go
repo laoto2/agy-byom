@@ -23,7 +23,7 @@ import (
 	"agy-byom/internal/telemetry"
 )
 
-const version = "1.0.2"
+const version = "1.0.3"
 
 func main() {
 	if len(os.Args) < 2 {
@@ -63,32 +63,32 @@ func main() {
 	case "help", "-h", "--help":
 		printUsage()
 	default:
-		fmt.Fprintf(os.Stderr, "Unknown command: %s\n\n", cmd)
+		fmt.Fprintf(os.Stderr, "Lệnh không hợp lệ: %s\n\n", cmd)
 		printUsage()
 		os.Exit(2)
 	}
 
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Lỗi: %v\n", err)
 		os.Exit(1)
 	}
 }
 
 func printUsage() {
-	fmt.Printf(`agy-byom v%s — Secure, Cross-Platform Local BYOM Gateway & Studio for Antigravity
+	fmt.Printf(`agy-byom v%s — Gateway BYOM Cục Bộ & Studio Bảo Mật Đa Nền Tảng cho Antigravity
 
-Usage:
-  agy-byom serve [--port 24180] [--config path]    Start loopback gateway + Web UI dashboard
-  agy-byom agy [--model byom/fast] [agy args...]   Launch an isolated agy CLI session routed via agy-byom (keeps Google OAuth untouched)
-  agy-byom sync-omp [--omp-path path]              Import/update providers & models from OMP models.yml
-  agy-byom sync-antigravity [--remove]             Safely patch/remove customModelsConfig in Antigravity settings.json
-  agy-byom status                                  Show live gateway status & metrics
-  agy-byom doctor                                  Verify vault security, Antigravity sync & live upstreams
-  agy-byom install [--sync]                        Install background service (systemd / launchd / Windows)
-  agy-byom install-plugin [--source ./plugin]      Install Antigravity plugin (Sidecar UI, MCP, Rules, Skill)
-  agy-byom uninstall [--keep-settings] [--purge]   Remove service (--purge also deletes vault, metrics & plugin)
-  agy-byom mcp                                     Run stdio MCP telemetry server for Antigravity
-  agy-byom hook <session-start|pre-tool-use>       Run Antigravity lifecycle hooks
+Cách dùng:
+  agy-byom serve [--port 24180] [--config path]    Khởi chạy gateway cục bộ + giao diện Web UI
+  agy-byom agy [--model byom/fast] [agy args...]   Mở phiên agy CLI cô lập qua agy-byom (giữ nguyên Google OAuth)
+  agy-byom sync-omp [--omp-path path]              Nhập/cập nhật nhà cung cấp & model từ OMP models.yml
+  agy-byom sync-antigravity [--remove]             Đồng bộ/gỡ cấu hình BYOM cho Antigravity (CLI, IDE, Desktop)
+  agy-byom status                                  Xem trạng thái & chỉ số hoạt động trực tiếp của gateway
+  agy-byom doctor                                  Kiểm tra kho bảo mật, đồng bộ Antigravity & thử kết nối upstream
+  agy-byom install [--sync]                        Cài dịch vụ chạy nền (systemd / launchd / Windows Startup)
+  agy-byom install-plugin [--source ./plugin]      Cài plugin Antigravity (BYOM Studio, MCP, Rules, Skill)
+  agy-byom uninstall [--keep-settings] [--purge]   Gỡ dịch vụ (--purge xóa luôn kho cấu hình, số liệu & plugin)
+  agy-byom mcp                                     Chạy máy chủ MCP stdio giám sát cho Antigravity
+  agy-byom hook <session-start|pre-tool-use>       Chạy hook vòng đời Antigravity
 `, version)
 }
 
@@ -154,10 +154,10 @@ func cmdServe(args []string) error {
 		tel.Flush()
 	}()
 
-	fmt.Printf("agy-byom v%s listening on http://%s\n", version, addr)
-	fmt.Printf("  Web UI Studio : http://%s/ui/\n", addr)
-	fmt.Printf("  Gemini Proxy  : http://%s/v1beta/models\n", addr)
-	fmt.Printf("  Config Vault  : %s\n", store.Path())
+	fmt.Printf("agy-byom v%s đang lắng nghe tại http://%s\n", version, addr)
+	fmt.Printf("  Giao diện Web UI : http://%s/ui/\n", addr)
+	fmt.Printf("  Proxy Gemini     : http://%s/v1beta/models\n", addr)
+	fmt.Printf("  Kho cấu hình     : %s\n", store.Path())
 
 	if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		return err
@@ -211,14 +211,14 @@ func cmdSyncAntigravity(args []string) error {
 		if err != nil {
 			return err
 		}
-		fmt.Printf("Removed agy-byom models from %s (Google OAuth untouched).\n", st.SettingsPath)
+		fmt.Printf("Đã gỡ bỏ các model agy-byom khỏi %s (Google OAuth giữ nguyên).\n", st.SettingsPath)
 		return nil
 	}
 	st, err = antigravity.ApplySync(cfg)
 	if err != nil {
 		return err
 	}
-	fmt.Printf("Synced %d models into %s (backup saved, Google OAuth untouched):\n", len(st.SyncedKeys), st.SettingsPath)
+	fmt.Printf("Đã đồng bộ %d model vào %s (đã sao lưu bản gốc, Google OAuth giữ nguyên):\n", len(st.SyncedKeys), st.SettingsPath)
 	for _, k := range st.SyncedKeys {
 		fmt.Printf("  - %s\n", k)
 	}
@@ -271,37 +271,37 @@ func cmdDoctor(args []string) error {
 	cfg := store.Get()
 	base := antigravity.EndpointBase(cfg)
 
-	fmt.Println("agy-byom Doctor Diagnostics")
+	fmt.Println("Chẩn đoán hệ thống agy-byom")
 	fmt.Println("===========================")
-	fmt.Printf("[Config Vault] %s (exists=%v, providers=%d)\n", store.Path(), store.Exists(), len(cfg.Providers))
+	fmt.Printf("[Kho cấu hình] %s (tồn tại=%v, nhà cung cấp=%d)\n", store.Path(), store.Exists(), len(cfg.Providers))
 	if err := config.ValidateConfig(&cfg); err != nil {
-		fmt.Printf("  ✗ Validation error: %v\n", err)
+		fmt.Printf("  ✗ Lỗi kiểm tra cấu hình: %v\n", err)
 	} else {
-		fmt.Println("  ✓ Security & SSRF validation passed")
+		fmt.Println("  ✓ Kiểm tra bảo mật & SSRF đạt yêu cầu")
 	}
 
 	ompPath := config.DefaultOMPModelsPath()
 	if _, err := os.Stat(ompPath); err == nil {
-		fmt.Printf("[OMP Source]   ✓ Found %s\n", ompPath)
+		fmt.Printf("[Nguồn OMP]    ✓ Tìm thấy %s\n", ompPath)
 	} else {
-		fmt.Printf("[OMP Source]   - Not found at %s\n", ompPath)
+		fmt.Printf("[Nguồn OMP]    - Không tìm thấy tại %s\n", ompPath)
 	}
 
 	st := antigravity.GetSyncStatus(cfg)
-	fmt.Printf("[Antigravity]  %s (inSync=%v, synced=%d, pending=%d)\n", st.SettingsPath, st.InSync, len(st.SyncedKeys), len(st.PendingKeys))
+	fmt.Printf("[Antigravity]  %s (đồng bộ=%v, đã đồng bộ=%d, đang chờ=%d)\n", st.SettingsPath, st.InSync, len(st.SyncedKeys), len(st.PendingKeys))
 	if st.IDE.Installed {
-		fmt.Printf("[Antigravity IDE] %s (inSync=%v)\n", st.IDE.SettingsPath, st.IDE.InSync)
+		fmt.Printf("[Antigravity IDE] %s (đồng bộ=%v)\n", st.IDE.SettingsPath, st.IDE.InSync)
 		if st.IDE.Note != "" {
 			fmt.Printf("  ! %s\n", st.IDE.Note)
 		}
 	} else {
-		fmt.Println("[Antigravity IDE] - Not detected (CLI/App integration only)")
+		fmt.Println("[Antigravity IDE] - Không phát hiện (chỉ tích hợp CLI/App)")
 	}
 
 	client := &http.Client{Timeout: 3 * time.Second}
 	if resp, err := client.Get(base + "/healthz"); err == nil {
 		resp.Body.Close()
-		fmt.Printf("[Gateway]      ✓ Running at %s (Web UI: %s/ui/)\n", base, base)
+		fmt.Printf("[Gateway]      ✓ Đang chạy tại %s (Web UI: %s/ui/)\n", base, base)
 		// Run live upstream probe via gateway if providers exist
 		for _, p := range cfg.Providers {
 			if !p.Enabled || len(p.Models) == 0 {
@@ -311,20 +311,20 @@ func cmdDoctor(args []string) error {
 			tClient := &http.Client{Timeout: 20 * time.Second}
 			tResp, terr := tClient.Post(base+"/api/v1/providers/test", "application/json", strings.NewReader(payload))
 			if terr != nil {
-				fmt.Printf("  ✗ Probe %s/%s failed: %v\n", p.ID, p.Models[0].ID, terr)
+				fmt.Printf("  ✗ Kiểm tra %s/%s lỗi: %v\n", p.ID, p.Models[0].ID, terr)
 				continue
 			}
 			var res map[string]any
 			_ = json.NewDecoder(tResp.Body).Decode(&res)
 			tResp.Body.Close()
 			if ok, _ := res["ok"].(bool); ok {
-				fmt.Printf("  ✓ Probe %s/%s OK (%vms)\n", p.ID, p.Models[0].ID, res["latencyMs"])
+				fmt.Printf("  ✓ Kiểm tra %s/%s OK (%vms)\n", p.ID, p.Models[0].ID, res["latencyMs"])
 			} else {
-				fmt.Printf("  ✗ Probe %s/%s FAILED: %v\n", p.ID, p.Models[0].ID, res["error"])
+				fmt.Printf("  ✗ Kiểm tra %s/%s THẤT BẠI: %v\n", p.ID, p.Models[0].ID, res["error"])
 			}
 		}
 	} else {
-		fmt.Printf("[Gateway]      - Offline at %s (start with `agy-byom serve` or `agy-byom install`)\n", base)
+		fmt.Printf("[Gateway]      - Đang tắt tại %s (khởi chạy bằng `agy-byom serve` hoặc `agy-byom install`)\n", base)
 	}
 	return nil
 }
@@ -337,7 +337,7 @@ func cmdInstall(args []string) error {
 	store, err := config.NewStore("")
 	if err == nil && !store.Exists() {
 		if serr := store.Save(store.Get()); serr == nil {
-			fmt.Printf("✓ Initialized 0600 config vault: %s\n", store.Path())
+			fmt.Printf("✓ Đã khởi tạo kho cấu hình 0600: %s\n", store.Path())
 		}
 	}
 
@@ -350,9 +350,9 @@ func cmdInstall(args []string) error {
 	if *syncAgy && store != nil {
 		cfg := store.Get()
 		if st, serr := antigravity.ApplySync(cfg); serr == nil {
-			fmt.Printf("✓ Antigravity integration active (%d models synced, %s)\n", len(st.SyncedKeys), st.SettingsPath)
+			fmt.Printf("✓ Đã kích hoạt tích hợp Antigravity (%d model đã đồng bộ, %s)\n", len(st.SyncedKeys), st.SettingsPath)
 		} else {
-			fmt.Fprintf(os.Stderr, "! Antigravity sync note: %v\n", serr)
+			fmt.Fprintf(os.Stderr, "! Lưu ý đồng bộ Antigravity: %v\n", serr)
 		}
 	}
 	return nil
@@ -475,9 +475,9 @@ func cmdInstallPlugin(args []string) error {
 	}
 
 	if useEmbedded {
-		if err := os.RemoveAll(dstDir); err != nil {
-			return err
-		}
+		// Best-effort cleanup: on Windows, a running sidecar process may hold
+		// a CWD handle on dstDir even though individual files can be overwritten.
+		_ = os.RemoveAll(dstDir)
 		if err := extractEmbeddedPlugin(dstDir); err != nil {
 			return err
 		}
@@ -491,12 +491,10 @@ func cmdInstallPlugin(args []string) error {
 			return err
 		}
 		if absSrc == absDst {
-			fmt.Printf("✓ Antigravity plugin already in place at:\n  %s\n", absDst)
+			fmt.Printf("✓ Plugin Antigravity đã nằm sẵn tại:\n  %s\n", absDst)
 			return nil
 		}
-		if err := os.RemoveAll(dstDir); err != nil {
-			return err
-		}
+		_ = os.RemoveAll(dstDir)
 		if err := copyDir(src, dstDir); err != nil {
 			return err
 		}
@@ -511,7 +509,7 @@ func cmdInstallPlugin(args []string) error {
 		}
 	}
 	patchInstalledPluginBinaryPaths(dstDir)
-	fmt.Printf("✓ Installed Antigravity plugin (Sidecar UI, MCP, Rules, Skill) to:\n  %s\n", dstDir)
+	fmt.Printf("✓ Đã cài plugin Antigravity (BYOM Studio, MCP, Rules, Skill) tại:\n  %s\n", dstDir)
 	return nil
 }
 

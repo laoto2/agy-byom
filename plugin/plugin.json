@@ -1,6 +1,6 @@
 {
   "name": "agy-byom",
-  "version": "1.0.2",
-  "description": "Self-contained BYOM Studio sidecar inside Antigravity (configure any provider, API mode, models, routing, guardrails, sync, and live telemetry) plus read-only MCP tools. No lifecycle hooks are registered: the Antigravity IDE language server (2.5.x) panics in its SessionStart hook scrubber, so status is surfaced via the Studio UI and MCP tools instead.",
+  "version": "1.0.3",
+  "description": "Bảng điều khiển BYOM Studio tích hợp ngay trong Antigravity (cấu hình nhà cung cấp, chuẩn API, danh sách model, định tuyến, bảo vệ, đồng bộ và giám sát thời gian thực) cùng bộ công cụ MCP chỉ đọc.",
   "mcpConfig": "./mcp_config.json"
 }

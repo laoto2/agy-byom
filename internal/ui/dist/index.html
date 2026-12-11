@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="vi" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,59 +18,59 @@
           </svg>
         </div>
         <div class="brand-meta">
-          <div class="brand-title">agy-byom <span class="ver-tag">v1.0</span></div>
-          <div class="brand-sub">Local BYOM Gateway</div>
+          <div class="brand-title">agy-byom <span class="ver-tag">v1.0.3</span></div>
+          <div class="brand-sub">Gateway BYOM Cục Bộ</div>
         </div>
       </div>
 
-      <nav class="nav" id="nav" aria-label="Primary navigation">
+      <nav class="nav" id="nav" aria-label="Điều hướng chính">
         <button class="nav-item active" data-tab="overview">
           <span class="nav-icon" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
           </span>
-          <span>Overview &amp; Telemetry</span>
+          <span>Tổng quan &amp; Giám sát</span>
         </button>
         <button class="nav-item" data-tab="providers">
           <span class="nav-icon" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg>
           </span>
-          <span>Providers &amp; Models</span>
+          <span>Nhà cung cấp &amp; Model</span>
         </button>
         <button class="nav-item" data-tab="routing">
           <span class="nav-icon" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>
           </span>
-          <span>Routing &amp; Guardrails</span>
+          <span>Định tuyến &amp; Bảo vệ</span>
         </button>
         <button class="nav-item" data-tab="requests">
           <span class="nav-icon" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           </span>
-          <span>Live Request Feed</span>
+          <span>Luồng yêu cầu trực tiếp</span>
           <span class="nav-badge" id="nav-req-count">0</span>
         </button>
         <button class="nav-item" data-tab="antigravity">
           <span class="nav-icon" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           </span>
-          <span>Antigravity Sync</span>
+          <span>Đồng bộ Antigravity</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
         <div class="live-pill" id="live-pill">
           <span class="pulse-dot"></span>
-          <span id="live-status-text">Connecting...</span>
+          <span id="live-status-text">Đang kết nối...</span>
         </div>
-        <div class="endpoint-box" id="sidebar-endpoint" title="Local gateway endpoint">127.0.0.1:24180</div>
+        <div class="endpoint-box" id="sidebar-endpoint" title="Địa chỉ gateway cục bộ">127.0.0.1:24180</div>
         <div class="footer-actions">
-          <button class="btn btn-ghost btn-sm" id="btn-theme" title="Toggle Light / Dark theme">
+          <button class="btn btn-ghost btn-sm" id="btn-theme" title="Chuyển giao diện Sáng / Tối">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-            <span>Theme</span>
+            <span>Giao diện</span>
           </button>
-          <button class="btn btn-ghost btn-sm" id="btn-refresh" title="Refresh telemetry & config">
+          <button class="btn btn-ghost btn-sm" id="btn-refresh" title="Làm mới dữ liệu & cấu hình">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-            <span>Refresh</span>
+            <span>Làm mới</span>
           </button>
         </div>
       </div>
@@ -79,95 +79,95 @@
     <main class="main-content">
       <header class="topbar">
         <div class="topbar-title-block">
-          <h1 id="page-title">Overview &amp; Telemetry</h1>
-          <p class="subtitle" id="page-subtitle">Real-time throughput, prompt cache hit rate, latency, and circuit-breaker health.</p>
+          <h1 id="page-title">Tổng quan &amp; Giám sát</h1>
+          <p class="subtitle" id="page-subtitle">Lưu lượng thời gian thực, tỷ lệ trúng cache prompt, độ trễ và trạng thái bộ ngắt mạch.</p>
         </div>
         <div class="topbar-actions">
           <div class="stat-chip">
-            <span class="chip-label">In-Flight</span>
+            <span class="chip-label">Đang xử lý</span>
             <strong id="top-inflight">0</strong>
           </div>
           <div class="stat-chip">
-            <span class="chip-label">Uptime</span>
+            <span class="chip-label">Thời gian chạy</span>
             <strong id="top-uptime">0s</strong>
           </div>
           <button class="btn btn-primary hidden" id="btn-save-global">
             <span class="dirty-dot" aria-hidden="true"></span>
-            <span>Save &amp; Apply</span>
+            <span>Lưu &amp; Áp dụng</span>
           </button>
         </div>
       </header>
 
       <div id="onboard-banner" class="banner-card hidden">
         <div>
-          <strong id="onboard-title">Welcome to BYOM Studio</strong>
-          <p class="muted" id="onboard-sub">Add your first provider, paste your API key, fetch models, and save to start using custom models in Antigravity.</p>
+          <strong id="onboard-title">Chào mừng đến với BYOM Studio</strong>
+          <p class="muted" id="onboard-sub">Thêm nhà cung cấp đầu tiên, dán API key, tải danh sách model và lưu lại để bắt đầu dùng model tùy chỉnh trong Antigravity.</p>
         </div>
-        <button class="btn btn-primary" id="btn-onboard-action">Add provider</button>
+        <button class="btn btn-primary" id="btn-onboard-action">Thêm nhà cung cấp</button>
       </div>
       <div id="status-banner" class="status-box hidden" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
         <span id="status-banner-text"></span>
-        <button class="btn btn-sm btn-secondary" id="btn-status-sync">Apply now</button>
+        <button class="btn btn-sm btn-secondary" id="btn-status-sync">Áp dụng ngay</button>
       </div>
 
       <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-      <!-- TAB 1: OVERVIEW -->
+      <!-- TAB 1: TỔNG QUAN -->
       <section class="tab-panel active" id="tab-overview">
         <div class="kpi-grid">
           <div class="kpi-card">
             <div class="kpi-head">
-              <span class="kpi-label">Total Requests</span>
+              <span class="kpi-label">Tổng yêu cầu</span>
               <span class="kpi-icon kpi-indigo" aria-hidden="true">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
               </span>
             </div>
             <div class="kpi-value" id="kpi-requests">0</div>
-            <div class="kpi-sub" id="kpi-errors">0 errors (0.0%)</div>
+            <div class="kpi-sub" id="kpi-errors">0 lỗi (0.0%)</div>
           </div>
 
           <div class="kpi-card accent-emerald">
             <div class="kpi-head">
-              <span class="kpi-label">Prompt Cache Hit</span>
+              <span class="kpi-label">Tỷ lệ trúng Cache</span>
               <span class="kpi-icon kpi-emerald" aria-hidden="true">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               </span>
             </div>
             <div class="kpi-value" id="kpi-cache">0.0%</div>
-            <div class="kpi-sub" id="kpi-cache-tokens">0 tokens read from cache</div>
+            <div class="kpi-sub" id="kpi-cache-tokens">0 token đọc từ cache</div>
           </div>
 
           <div class="kpi-card accent-cyan">
             <div class="kpi-head">
-              <span class="kpi-label">Avg Latency</span>
+              <span class="kpi-label">Độ trễ TB</span>
               <span class="kpi-icon kpi-cyan" aria-hidden="true">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               </span>
             </div>
             <div class="kpi-value" id="kpi-latency">0 ms</div>
-            <div class="kpi-sub" id="kpi-ttft">Avg TTFT: —</div>
+            <div class="kpi-sub" id="kpi-ttft">TTFT TB: —</div>
           </div>
 
           <div class="kpi-card accent-violet">
             <div class="kpi-head">
-              <span class="kpi-label">Est. API Value</span>
+              <span class="kpi-label">Giá trị API ước tính</span>
               <span class="kpi-icon kpi-violet" aria-hidden="true">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
               </span>
             </div>
             <div class="kpi-value" id="kpi-saved">$0.00</div>
-            <div class="kpi-sub" id="kpi-tokens-split">0 tokens (Cache saved $0.00)</div>
+            <div class="kpi-sub" id="kpi-tokens-split">0 token (Cache tiết kiệm $0.00)</div>
           </div>
         </div>
 
         <div class="card context-card">
           <div class="context-head">
             <div class="context-left">
-              <strong>Latest Session Context Window</strong>
-              <span class="badge badge-gray" id="ctx-model-label">No active session</span>
+              <strong>Cửa sổ ngữ cảnh phiên gần nhất</strong>
+              <span class="badge badge-gray" id="ctx-model-label">Chưa có phiên hoạt động</span>
             </div>
             <div class="context-right">
-              <span class="badge badge-gray" id="ctx-advice">Idle</span>
+              <span class="badge badge-gray" id="ctx-advice">Chờ</span>
               <strong class="num" id="ctx-numbers">0 / 1.0M (0.0%)</strong>
             </div>
           </div>
@@ -182,18 +182,18 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>Traffic &amp; Cache Efficiency</h3>
-                <p class="muted">Requests per bucket &amp; prompt cache share</p>
+                <h3>Lưu lượng &amp; Hiệu quả Cache</h3>
+                <p class="muted">Số yêu cầu theo khung thời gian &amp; tỷ lệ cache prompt</p>
               </div>
               <div class="header-right">
                 <div class="chart-legend">
-                  <span><i class="lg-dot lg-req"></i>Requests</span>
-                  <span><i class="lg-dot lg-cache"></i>Cached</span>
-                  <span><i class="lg-dot lg-err"></i>Errors</span>
+                  <span><i class="lg-dot lg-req"></i>Yêu cầu</span>
+                  <span><i class="lg-dot lg-cache"></i>Đã cache</span>
+                  <span><i class="lg-dot lg-err"></i>Lỗi</span>
                 </div>
                 <div class="segmented" id="chart-range">
-                  <button class="seg-btn active" data-range="hourly">24h</button>
-                  <button class="seg-btn" data-range="daily">14d</button>
+                  <button class="seg-btn active" data-range="hourly">24 giờ</button>
+                  <button class="seg-btn" data-range="daily">14 ngày</button>
                 </div>
               </div>
             </div>
@@ -203,10 +203,10 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>Provider Health &amp; Breakers</h3>
-                <p class="muted">Circuit-breaker state &amp; read-only probe</p>
+                <h3>Sức khỏe Nhà cung cấp &amp; Ngắt mạch</h3>
+                <p class="muted">Trạng thái circuit-breaker &amp; kiểm tra kết nối</p>
               </div>
-              <button class="btn btn-ghost btn-sm" id="btn-reset-breakers">Reset Breakers</button>
+              <button class="btn btn-ghost btn-sm" id="btn-reset-breakers">Đặt lại ngắt mạch</button>
             </div>
             <div id="health-list" class="health-list"></div>
           </div>
@@ -215,67 +215,67 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Model Performance Breakdown</h3>
-              <p class="muted">Requests, errors, cache hit rate, latency, TTFT, and token split per model</p>
+              <h3>Chi tiết hiệu năng theo Model</h3>
+              <p class="muted">Yêu cầu, lỗi, tỷ lệ cache, độ trễ, TTFT và phân bổ token từng model</p>
             </div>
-            <button class="btn btn-ghost btn-sm" id="btn-reset-metrics">Clear Metrics</button>
+            <button class="btn btn-ghost btn-sm" id="btn-reset-metrics">Xóa số liệu</button>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Model</th>
-                  <th class="num">Requests</th>
-                  <th class="num">Errors</th>
+                  <th class="num">Yêu cầu</th>
+                  <th class="num">Lỗi</th>
                   <th class="num">Cache Hit</th>
-                  <th class="num">Avg Latency</th>
-                  <th class="num">Avg TTFT</th>
-                  <th class="num">Input / Cached / Output</th>
+                  <th class="num">Độ trễ TB</th>
+                  <th class="num">TTFT TB</th>
+                  <th class="num">Vào / Cache / Ra</th>
                 </tr>
               </thead>
               <tbody id="model-stats-body">
-                <tr><td colspan="7" class="empty-cell">No requests recorded yet. Send a request via Antigravity or run a connection probe.</td></tr>
+                <tr><td colspan="7" class="empty-cell">Chưa có yêu cầu nào. Hãy gửi prompt qua Antigravity hoặc bấm Kiểm tra kết nối.</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: PROVIDERS & MODELS -->
+      <!-- TAB 2: NHÀ CUNG CẤP & MODEL -->
       <section class="tab-panel" id="tab-providers">
         <div class="banner-card">
           <div>
-            <strong>Vault-Protected Providers &amp; Models (0600)</strong>
-            <p class="muted">API keys and custom headers are stored locally in <code>0600</code> permissions and always masked in API/UI responses. Leave masked values untouched to keep existing secrets.</p>
+            <strong>Kho bảo vệ Nhà cung cấp &amp; Model (quyền 0600)</strong>
+            <p class="muted">API key và header tùy chỉnh được lưu cục bộ với quyền <code>0600</code> và luôn được che giấu trong phản hồi API/UI. Giữ nguyên giá trị đã che để bảo toàn khóa hiện tại.</p>
           </div>
           <div class="banner-actions">
-            <select id="web-preset-select" style="width:auto;min-width:190px;">
-              <option value="openai">+ Preset: OpenAI-Compatible</option>
-              <option value="anthropic">+ Preset: Anthropic Messages</option>
-              <option value="openrouter">+ Preset: OpenRouter</option>
-              <option value="deepseek">+ Preset: DeepSeek</option>
-              <option value="ollama">+ Preset: Local HTTP (Ollama/vLLM)</option>
+            <select id="web-preset-select" style="width:auto;min-width:210px;">
+              <option value="openai">+ Mẫu: Chuẩn OpenAI (OpenAI-Compatible)</option>
+              <option value="anthropic">+ Mẫu: Anthropic Messages</option>
+              <option value="openrouter">+ Mẫu: OpenRouter</option>
+              <option value="deepseek">+ Mẫu: DeepSeek</option>
+              <option value="ollama">+ Mẫu: HTTP Cục bộ (Ollama/vLLM)</option>
             </select>
-            <button class="btn btn-primary" id="btn-add-provider">+ Add Provider</button>
+            <button class="btn btn-primary" id="btn-add-provider">+ Thêm nhà cung cấp</button>
           </div>
         </div>
         <div id="providers-list" class="stack"></div>
       </section>
 
-      <!-- TAB 3: ROUTING & GUARDRAILS -->
+      <!-- TAB 3: ĐỊNH TUYẾN & BẢO VỆ -->
       <section class="tab-panel" id="tab-routing">
         <div class="pipeline-strip card">
-          <div class="pipe-label">Resolution Pipeline</div>
+          <div class="pipe-label">Chuỗi phân giải</div>
           <div class="pipe-steps">
-            <span class="pipe-step">1. Background Guard</span>
+            <span class="pipe-step">1. Chặn tác vụ nền</span>
             <span class="pipe-arrow">→</span>
-            <span class="pipe-step">2. Direct Model / Alias</span>
+            <span class="pipe-step">2. Model / Bí danh trực tiếp</span>
             <span class="pipe-arrow">→</span>
-            <span class="pipe-step">3. Tier Map</span>
+            <span class="pipe-step">3. Ánh xạ tầng (Tier)</span>
             <span class="pipe-arrow">→</span>
-            <span class="pipe-step">4. Multimodal Reroute</span>
+            <span class="pipe-step">4. Chuyển đa phương tiện</span>
             <span class="pipe-arrow">→</span>
-            <span class="pipe-step">5. Breaker Fallback</span>
+            <span class="pipe-step">5. Dự phòng ngắt mạch</span>
           </div>
         </div>
 
@@ -283,25 +283,25 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>Smart Tier &amp; Capability Routing</h3>
-                <p class="muted">Route lightweight tasks to fast models and heavy reasoning or media to capable models</p>
+                <h3>Định tuyến thông minh theo Tầng &amp; Năng lực</h3>
+                <p class="muted">Điều hướng tác vụ nhẹ sang model nhanh và tác vụ suy luận nặng hoặc ảnh/video sang model mạnh</p>
               </div>
             </div>
             <div class="form-grid">
               <div class="field">
-                <label>Default Model</label>
+                <label>Model mặc định</label>
                 <select id="rt-default"></select>
               </div>
               <div class="field">
-                <label>Flash Tier (<code>flash</code> / <code>byom-fast</code>)</label>
+                <label>Tầng Flash (<code>flash</code> / <code>byom-fast</code>)</label>
                 <select id="rt-flash"></select>
               </div>
               <div class="field">
-                <label>Flash Lite Tier (<code>flash_lite</code>)</label>
+                <label>Tầng Flash Lite (<code>flash_lite</code>)</label>
                 <select id="rt-flash-lite"></select>
               </div>
               <div class="field">
-                <label>Pro Tier (<code>pro</code> / <code>byom-pro</code>)</label>
+                <label>Tầng Pro (<code>pro</code> / <code>byom-pro</code>)</label>
                 <select id="rt-pro"></select>
               </div>
             </div>
@@ -310,22 +310,22 @@
 
             <div class="toggle-row">
               <div>
-                <strong>Background Request Guard</strong>
-                <p class="muted">Detects utility calls (title generation, <code>/compact</code>) and shifts them to a fast model at low effort without polluting main prompt cache.</p>
+                <strong>Bảo vệ tác vụ nền (Background Guard)</strong>
+                <p class="muted">Tự phát hiện lệnh phụ (tạo tiêu đề, <code>/compact</code>) và chuyển sang model nhanh ở mức thấp để không làm hỏng cache prompt chính.</p>
               </div>
               <label class="switch"><input type="checkbox" id="rt-bg-guard" /><span></span></label>
             </div>
             <div class="form-grid compact-top">
               <div class="field">
-                <label>Background Model</label>
+                <label>Model cho tác vụ nền</label>
                 <select id="rt-bg-model"></select>
               </div>
               <div class="field">
-                <label>Background Reasoning Effort</label>
+                <label>Mức suy luận tác vụ nền</label>
                 <select id="rt-bg-effort">
-                  <option value="minimal">minimal (fastest)</option>
-                  <option value="low">low</option>
-                  <option value="medium">medium</option>
+                  <option value="minimal">minimal (nhanh nhất)</option>
+                  <option value="low">low (thấp)</option>
+                  <option value="medium">medium (trung bình)</option>
                 </select>
               </div>
             </div>
@@ -334,18 +334,18 @@
 
             <div class="toggle-row">
               <div>
-                <strong>Multimodal Auto-Router (Image &amp; Video)</strong>
-                <p class="muted">Automatically promotes requests containing images or video to a multimodal-capable model if the target is text-only.</p>
+                <strong>Tự định tuyến Đa phương tiện (Ảnh &amp; Video)</strong>
+                <p class="muted">Tự động chuyển các yêu cầu chứa ảnh hoặc video sang model hỗ trợ đa phương tiện nếu model đích chỉ nhận văn bản.</p>
               </div>
               <label class="switch"><input type="checkbox" id="rt-mm-route" /><span></span></label>
             </div>
             <div class="form-grid compact-top">
               <div class="field">
-                <label>Multimodal Target Model</label>
+                <label>Model đích Đa phương tiện</label>
                 <select id="rt-mm-model"></select>
               </div>
               <div class="field">
-                <label>Fallback Order (one ref per line)</label>
+                <label>Thứ tự dự phòng (mỗi dòng 1 mã provider/model)</label>
                 <textarea id="rt-fallback-order" rows="3" placeholder="provider-a/model-fast&#10;provider-b/model-pro"></textarea>
               </div>
             </div>
@@ -354,15 +354,15 @@
 
             <div class="toggle-row">
               <div>
-                <strong>Automatic Fallback on 429 / 5xx</strong>
-                <p class="muted">Retries across healthy fallback targets when the primary upstream fails.</p>
+                <strong>Tự động dự phòng khi gặp 429 / 5xx</strong>
+                <p class="muted">Tự thử sang các model dự phòng đang khỏe mạnh khi upstream chính gặp lỗi.</p>
               </div>
               <label class="switch"><input type="checkbox" id="rt-fallback-enabled" /><span></span></label>
             </div>
             <div class="toggle-row">
               <div>
-                <strong>Anthropic Prompt Cache Control</strong>
-                <p class="muted">Injects sliding <code>cache_control: ephemeral</code> breakpoints for BYOM models only. Native Google/Claude/GPT prompt caching is never touched.</p>
+                <strong>Kiểm soát Prompt Cache cho Anthropic</strong>
+                <p class="muted">Chèn các điểm trượt <code>cache_control: ephemeral</code> chỉ cho model BYOM. Cache của model Google/Claude/GPT gốc không bị đụng tới.</p>
               </div>
               <label class="switch"><input type="checkbox" id="rt-prompt-cache" /><span></span></label>
             </div>
@@ -371,33 +371,33 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>Guardrails &amp; Security Controls</h3>
-                <p class="muted">Loop protection, circuit breakers, and local-first perimeter enforcement</p>
+                <h3>Giới hạn an toàn &amp; Kiểm soát bảo mật</h3>
+                <p class="muted">Chống lặp vô hạn, ngắt mạch tự động và khóa vòng lặp nội bộ local-first</p>
               </div>
             </div>
             <div class="form-grid">
               <div class="field">
-                <label>Rate Limit (requests / min)</label>
+                <label>Giới hạn tốc độ (yêu cầu / phút)</label>
                 <input type="number" id="gd-rpm" min="0" max="10000" />
               </div>
               <div class="field">
-                <label>Max Concurrent Requests</label>
+                <label>Yêu cầu đồng thời tối đa</label>
                 <input type="number" id="gd-concurrent" min="1" max="128" />
               </div>
               <div class="field">
-                <label>Breaker Failure Threshold</label>
+                <label>Ngưỡng lỗi mở ngắt mạch</label>
                 <input type="number" id="gd-breaker-limit" min="1" max="50" />
               </div>
               <div class="field">
-                <label>Breaker Cooldown (seconds)</label>
+                <label>Thời gian chờ ngắt mạch (giây)</label>
                 <input type="number" id="gd-breaker-cooldown" min="5" max="600" />
               </div>
               <div class="field">
-                <label>Transient Retries (0–5)</label>
+                <label>Số lần thử lại tạm thời (0–5)</label>
                 <input type="number" id="gd-retries" min="0" max="5" />
               </div>
               <div class="field">
-                <label>Listen Port (restart required)</label>
+                <label>Cổng lắng nghe (cần khởi động lại)</label>
                 <input type="number" id="srv-port" min="1024" max="65535" />
               </div>
             </div>
@@ -406,108 +406,108 @@
 
             <div class="toggle-row">
               <div>
-                <strong>Allow Private LAN HTTP Upstreams (Opt-in)</strong>
-                <p class="muted">Remote hosts require <code>https://</code> and redirects are SSRF-validated. Enable only for self-hosted LAN servers.</p>
+                <strong>Cho phép HTTP trong mạng LAN riêng (Tùy chọn)</strong>
+                <p class="muted">Máy chủ từ xa bắt buộc dùng <code>https://</code> và kiểm tra SSRF khi chuyển hướng. Chỉ bật nếu dùng máy chủ tự host trong LAN.</p>
               </div>
               <label class="switch"><input type="checkbox" id="srv-allow-lan" /><span></span></label>
             </div>
 
             <div class="security-checklist">
-              <div class="sec-item"><span class="ok-dot">●</span> Loopback-only bind (<code>127.0.0.1</code>) enforced on both Load &amp; Save</div>
-              <div class="sec-item"><span class="ok-dot">●</span> Admin API checks loopback <code>Host</code>, <code>Origin</code>, <code>Sec-Fetch-Site</code> &amp; <code>POST</code></div>
-              <div class="sec-item"><span class="ok-dot">●</span> Outbound <code>CheckRedirect</code> blocks SSRF pivots &amp; strips cross-host secrets</div>
-              <div class="sec-item"><span class="ok-dot">●</span> Prompt-free telemetry + masked <code>APIKey</code> &amp; <code>CustomHeaders</code></div>
-              <div class="sec-item"><span class="ok-dot">●</span> Atomic <code>0600</code> vault writes with symlink rejection</div>
+              <div class="sec-item"><span class="ok-dot">●</span> Bắt buộc chỉ lắng nghe loopback (<code>127.0.0.1</code>) cả khi Đọc &amp; Lưu</div>
+              <div class="sec-item"><span class="ok-dot">●</span> Admin API kiểm tra <code>Host</code>, <code>Origin</code>, <code>Sec-Fetch-Site</code> &amp; <code>POST</code></div>
+              <div class="sec-item"><span class="ok-dot">●</span> <code>CheckRedirect</code> chặn chuyển hướng SSRF &amp; gỡ bí mật khi đổi host</div>
+              <div class="sec-item"><span class="ok-dot">●</span> Giám sát không lưu nội dung prompt + che giấu <code>APIKey</code> &amp; <code>CustomHeaders</code></div>
+              <div class="sec-item"><span class="ok-dot">●</span> Ghi kho cấu hình <code>0600</code> nguyên tử (atomic) và từ chối symlink</div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 4: LIVE REQUESTS -->
+      <!-- TAB 4: LUỒNG YÊU CẦU TRỰC TIẾP -->
       <section class="tab-panel" id="tab-requests">
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Live Request Feed (Metadata Only)</h3>
-              <p class="muted">Updated via SSE in real time — no prompt or source code is stored</p>
+              <h3>Luồng yêu cầu trực tiếp (Chỉ siêu dữ liệu)</h3>
+              <p class="muted">Cập nhật theo thời gian thực qua SSE — không lưu nội dung prompt hay mã nguồn</p>
             </div>
             <div class="filter-bar">
               <div class="segmented" id="req-quick-filter">
-                <button class="seg-btn active" data-q="">All</button>
-                <button class="seg-btn" data-q="err">Errors</button>
-                <button class="seg-btn" data-q="cached">Cached</button>
-                <button class="seg-btn" data-q="reroute">Rerouted</button>
+                <button class="seg-btn active" data-q="">Tất cả</button>
+                <button class="seg-btn" data-q="err">Lỗi</button>
+                <button class="seg-btn" data-q="cached">Có cache</button>
+                <button class="seg-btn" data-q="reroute">Đổi tuyến</button>
               </div>
-              <input type="text" id="req-filter" placeholder="Filter model, route, status..." />
+              <input type="text" id="req-filter" placeholder="Lọc theo model, tuyến, mã trạng thái..." />
             </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Time</th>
-                  <th>Requested → Target</th>
-                  <th>Route Reason</th>
-                  <th>Effort</th>
-                  <th>Status</th>
-                  <th class="num">Latency / TTFT</th>
-                  <th class="num">Tokens (In / Cache / Out)</th>
+                  <th>Thời gian</th>
+                  <th>Yêu cầu → Đích</th>
+                  <th>Lý do định tuyến</th>
+                  <th>Mức suy luận</th>
+                  <th>Trạng thái</th>
+                  <th class="num">Độ trễ / TTFT</th>
+                  <th class="num">Token (Vào / Cache / Ra)</th>
                 </tr>
               </thead>
               <tbody id="requests-body">
-                <tr><td colspan="7" class="empty-cell">Waiting for requests...</td></tr>
+                <tr><td colspan="7" class="empty-cell">Đang chờ yêu cầu...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- TAB 5: ANTIGRAVITY INTEGRATION -->
+      <!-- TAB 5: ĐỒNG BỘ ANTIGRAVITY -->
       <section class="tab-panel" id="tab-antigravity">
         <div class="two-col">
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>Antigravity Sync (OAuth-Safe)</h3>
-                <p class="muted">Syncs App 2.0 hooks, CLI <code>customModelsConfig</code>, and Antigravity IDE settings. Native Google/Claude/GPT models remain untouched.</p>
+                <h3>Đồng bộ Antigravity (An toàn OAuth)</h3>
+                <p class="muted">Đồng bộ launcher App 2.0 / IDE, <code>customModelsConfig</code> cho CLI và cài đặt Antigravity IDE. Model Google/Claude/GPT gốc luôn giữ nguyên.</p>
               </div>
             </div>
 
-            <div class="status-box" id="agy-sync-box">Checking integration status...</div>
+            <div class="status-box" id="agy-sync-box">Đang kiểm tra trạng thái tích hợp...</div>
 
             <div class="form-grid compact-top">
               <div class="field">
-                <label>Antigravity CLI settings.json Path</label>
+                <label>Đường dẫn settings.json của Antigravity CLI</label>
                 <input type="text" id="agy-settings-path" placeholder="~/.gemini/antigravity-cli/settings.json" />
               </div>
               <div class="field">
-                <label>Display Label Prefix (optional)</label>
-                <input type="text" id="agy-prefix" placeholder="(empty)" />
+                <label>Tiền tố tên hiển thị (tùy chọn)</label>
+                <input type="text" id="agy-prefix" placeholder="(để trống)" />
               </div>
               <div class="field">
-                <label>Antigravity IDE settings.json Path (auto-detected)</label>
-                <input type="text" id="agy-ide-settings-path" placeholder="~/.config/Antigravity IDE/User/settings.json" />
+                <label>Đường dẫn settings.json của Antigravity IDE (tự phát hiện)</label>
+                <input type="text" id="agy-ide-settings-path" placeholder="%APPDATA%\Antigravity IDE\User\settings.json" />
               </div>
             </div>
 
             <div class="btn-row compact-top">
-              <button class="btn btn-primary" id="btn-agy-apply">Enable Antigravity Integration</button>
-              <button class="btn btn-danger-outline" id="btn-agy-remove">Remove Integration</button>
+              <button class="btn btn-primary" id="btn-agy-apply">Bật tích hợp Antigravity</button>
+              <button class="btn btn-danger-outline" id="btn-agy-remove">Gỡ tích hợp</button>
             </div>
           </div>
 
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>Settings Snippet &amp; CLI Commands</h3>
-                <p class="muted">Exact JSON injected into <code>customModelsConfig.customModels</code></p>
+                <h3>Đoạn cấu hình &amp; Lệnh CLI nhanh</h3>
+                <p class="muted">JSON chính xác được chèn vào <code>customModelsConfig.customModels</code></p>
               </div>
-              <button class="btn btn-ghost btn-sm" id="btn-copy-snippet">Copy JSON</button>
+              <button class="btn btn-ghost btn-sm" id="btn-copy-snippet">Chép JSON</button>
             </div>
             <pre class="code-block" id="agy-snippet">{}</pre>
             <div class="divider"></div>
             <div class="card-header" style="margin-bottom:10px;">
-              <div><h4>Quick Setup Commands</h4></div>
+              <div><h4>Lệnh thiết lập nhanh</h4></div>
               <div class="segmented" id="os-cmd-tabs">
                 <button class="seg-btn active" data-os="unix">Linux / macOS</button>
                 <button class="seg-btn" data-os="win">Windows</button>

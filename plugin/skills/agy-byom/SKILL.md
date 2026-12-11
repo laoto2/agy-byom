@@ -1,22 +1,22 @@
 ---
 name: agy-byom
-description: Monitor and diagnose the local agy-byom gateway for custom/OMP models on Antigravity.
+description: Giám sát và chẩn đoán gateway cục bộ agy-byom cho các model tùy chỉnh / BYOK trên Antigravity.
 ---
 
-# agy-byom Observability & Diagnostics Skill
+# Kỹ năng giám sát & chẩn đoán agy-byom
 
-Use this skill when the user asks to inspect gateway health, cache hit rate, latency, routing behavior, or troubleshoot `agy-byom`.
+Dùng kỹ năng này khi người dùng cần kiểm tra sức khỏe gateway, tỷ lệ trúng cache, độ trễ, hành vi định tuyến hoặc xử lý sự cố với `agy-byom`.
 
-## Read-Only Telemetry (Preferred)
-When the `agy-byom-telemetry` MCP server is enabled, prefer its read-only tools first:
-- `byom_status` — gateway uptime, endpoint, provider & circuit-breaker health, Antigravity sync state
-- `byom_stats` — request totals, cache hit rate, TTFT/latency, per-model breakdown, recent request metadata
-- `byom_routes` — active tier mappings (`flash`, `flash_lite`, `pro`), background guard, multimodal auto-route, fallback order
+## Công cụ giám sát chỉ đọc (Ưu tiên)
+Khi máy chủ MCP `agy-byom-telemetry` được bật, hãy dùng các công cụ chỉ đọc trước:
+- `byom_status` — thời gian chạy gateway, địa chỉ endpoint, trạng thái nhà cung cấp & bộ ngắt mạch, trạng thái đồng bộ Antigravity
+- `byom_stats` — tổng yêu cầu, tỷ lệ cache hit, TTFT/độ trễ, thống kê theo từng model, lịch sử siêu dữ liệu yêu cầu gần đây
+- `byom_routes` — ánh xạ tầng đang dùng (`flash`, `flash_lite`, `pro`), bảo vệ tác vụ nền, tự định tuyến đa phương tiện, thứ tự dự phòng
 
-You can also inspect the **BYOM Studio** sidecar panel or open the full Web UI dashboard at `http://127.0.0.1:24180/ui/`.
+Bạn cũng có thể mở bảng điều khiển sidecar **BYOM Studio** hoặc giao diện Web UI đầy đủ tại `http://127.0.0.1:24180/ui/`.
 
-## CLI Diagnostics (When Shell Access Is Needed)
-- Check live status: `agy-byom status`
-- Run full diagnostics & upstream probes: `agy-byom doctor`
-- Refresh OMP models (`~/.omp/agent/models.yml`): `agy-byom sync-omp`
-- Sync into Antigravity `settings.json`: `agy-byom sync-antigravity`
+## Lệnh CLI chẩn đoán (Khi cần chạy shell)
+- Xem trạng thái trực tiếp: `agy-byom status`
+- Chẩn đoán toàn bộ & kiểm tra kết nối upstream: `agy-byom doctor`
+- Nhập lại model từ OMP (`~/.omp/agent/models.yml`): `agy-byom sync-omp`
+- Đồng bộ vào cấu hình Antigravity: `agy-byom sync-antigravity`

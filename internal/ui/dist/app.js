@@ -6,35 +6,35 @@ const state = {
   dirty: false,
   filter: "",
   quickFilter: "",
-  osTab: "unix",
+  osTab: "win",
   sse: null,
 };
 
 const TAB_META = {
-  overview: ["Overview & Telemetry", "Real-time throughput, prompt cache hit rate, latency, and circuit-breaker health."],
-  providers: ["Providers & Models", "Manage upstream endpoints, 0600-vaulted credentials, thinking modes, and media support."],
-  routing: ["Routing & Guardrails", "Configure tier routing, background guard, multimodal rerouting, and loop protection."],
-  requests: ["Live Request Feed", "Real-time request metadata stream over SSE — zero prompts or code logged."],
-  antigravity: ["Antigravity Sync", "Safely inject customModelsConfig into settings.json and Desktop hooks alongside native OAuth."],
+  overview: ["Tổng quan & Giám sát", "Lưu lượng thời gian thực, tỷ lệ trúng cache prompt, độ trễ và trạng thái bộ ngắt mạch."],
+  providers: ["Nhà cung cấp & Model", "Quản lý endpoint upstream, khóa bảo mật lưu trong kho 0600, chế độ suy luận và hỗ trợ đa phương tiện."],
+  routing: ["Định tuyến & Bảo vệ", "Cấu hình ánh xạ tầng model, chặn tác vụ nền, chuyển hướng đa phương tiện và giới hạn an toàn."],
+  requests: ["Luồng yêu cầu trực tiếp", "Theo dõi siêu dữ liệu yêu cầu thời gian thực qua SSE — không ghi lại prompt hay mã nguồn."],
+  antigravity: ["Đồng bộ Antigravity", "Tích hợp an toàn customModelsConfig vào settings.json và launcher IDE/Desktop song song với OAuth gốc."],
 };
 
 const CLI_SNIPPETS = {
-  unix: `# 1. Verify config vault, Antigravity sync & live upstream probes
+  unix: `# 1. Kiểm tra kho cấu hình, đồng bộ Antigravity & thử kết nối upstream
 agy-byom doctor
 
-# 2. Install OS background service (systemd --user / LaunchAgent)
+# 2. Cài dịch vụ chạy nền hệ điều hành (systemd --user / LaunchAgent)
 agy-byom install
 
-# 3. Inspect live gateway JSON status
+# 3. Xem trạng thái gateway trực tiếp dạng JSON
 agy-byom status`,
-  win: `# 1. Verify config vault, Antigravity sync & live upstream probes
+  win: `# 1. Kiểm tra kho cấu hình, đồng bộ Antigravity & thử kết nối upstream
 agy-byom.exe doctor
 
-# 2. Install Windows Startup launcher & start gateway immediately
+# 2. Cài tự khởi động Windows & bật gateway ngay lập tức
 agy-byom.exe install
 
-# 3. Launch Antigravity Desktop pre-routed to the gateway
-%APPDATA%\\agy-byom\\launch-antigravity.cmd`,
+# 3. Mở Antigravity IDE đã định tuyến sẵn qua gateway (hoặc dùng shortcut trên Desktop)
+wscript.exe "%APPDATA%\\agy-byom\\launch-antigravity-ide.vbs"`,
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -60,8 +60,8 @@ function fmtUptime(sec) {
   const h = Math.floor(sec / 3600);
   const m = Math.floor((sec % 3600) / 60);
   const s = sec % 60;
-  if (h > 0) return `${h}h ${m}m`;
-  if (m > 0) return `${m}m ${s}s`;
+  if (h > 0) return `${h}g ${m}p`;
+  if (m > 0) return `${m}p ${s}s`;
   return `${s}s`;
 }
 
@@ -90,7 +90,7 @@ async function api(path, opts = {}) {
   return data;
 }
 
-// --- Data Loading ---
+// --- Tải dữ liệu ---
 async function loadAll(preserveDraft = false) {
   try {
     const [ov, cfgRes] = await Promise.all([
@@ -106,14 +106,14 @@ async function loadAll(preserveDraft = false) {
     setOnline(true);
   } catch (err) {
     setOnline(false);
-    toast("Gateway unreachable: " + err.message, "err");
+    toast("Không kết nối được gateway: " + err.message, "err");
   }
 }
 
 function setOnline(ok) {
   const pill = $("#live-pill");
   pill.classList.toggle("offline", !ok);
-  $("#live-status-text").textContent = ok ? "Online • Live SSE" : "Disconnected";
+  $("#live-status-text").textContent = ok ? "Trực tuyến • SSE sống" : "Mất kết nối";
 }
 
 function connectSSE() {
@@ -127,7 +127,7 @@ function connectSSE() {
   state.sse = es;
 }
 
-// --- Rendering ---
+// --- Hiển thị ---
 function renderAll() {
   if (!state.overview) return;
   const ov = state.overview;
@@ -153,20 +153,20 @@ function renderOverview() {
   const errPct = total > 0 ? ((errs * 100) / total).toFixed(1) : "0.0";
 
   $("#kpi-requests").textContent = fmtNum(total);
-  $("#kpi-errors").textContent = `${errs} errors (${errPct}%)`;
+  $("#kpi-errors").textContent = `${errs} lỗi (${errPct}%)`;
   $("#kpi-cache").textContent = `${Number(sum.overallCacheHitPct || 0).toFixed(1)}%`;
-  $("#kpi-cache-tokens").textContent = `${fmtNum(sum.totalCacheReadTokens)} tokens read from cache`;
+  $("#kpi-cache-tokens").textContent = `${fmtNum(sum.totalCacheReadTokens)} token đọc từ cache`;
   $("#kpi-latency").textContent = `${sum.avgLatencyMs || 0} ms`;
 
   const models = sum.byModel || [];
   let ttftSum = 0, ttftCnt = 0;
   models.forEach((m) => { if (m.avgTtftMs > 0) { ttftSum += m.avgTtftMs; ttftCnt++; } });
-  $("#kpi-ttft").textContent = ttftCnt ? `Avg TTFT: ${Math.round(ttftSum / ttftCnt)} ms` : "Avg TTFT: —";
+  $("#kpi-ttft").textContent = ttftCnt ? `TTFT TB: ${Math.round(ttftSum / ttftCnt)} ms` : "TTFT TB: —";
 
   const totTok = (sum.totalInputTokens || 0) + (sum.totalOutputTokens || 0) + (sum.totalCacheReadTokens || 0);
   const saved = sum.savings || {};
   $("#kpi-saved").textContent = `$${Number(saved.totalEquivUsd || 0).toFixed(2)}`;
-  $("#kpi-tokens-split").textContent = `${fmtNum(totTok)} tok (Cache saved ~$${Number(saved.cacheSavedUsd || 0).toFixed(2)})`;
+  $("#kpi-tokens-split").textContent = `${fmtNum(totTok)} token (Cache tiết kiệm ~$${Number(saved.cacheSavedUsd || 0).toFixed(2)})`;
 
   const ctx = sum.latestContext;
   const bar = $("#ctx-bar");
@@ -180,15 +180,15 @@ function renderOverview() {
     bar.style.width = `${Math.max(1.5, pct)}%`;
     bar.className = "progress-fill" + (ctx.advice === "compact" ? " danger" : ctx.advice === "watch" ? " warn" : "");
     adv.className = "badge " + (ctx.advice === "compact" ? "badge-red" : ctx.advice === "watch" ? "badge-amber" : "badge-green");
-    adv.textContent = ctx.advice === "compact" ? "Compact Advised" : ctx.advice === "watch" ? "Growing" : "Healthy";
+    adv.textContent = ctx.advice === "compact" ? "Nên nén (/compact)" : ctx.advice === "watch" ? "Đang tăng" : "Ổn định";
   } else {
-    mod.textContent = "No active session";
+    mod.textContent = "Chưa có phiên hoạt động";
     mod.className = "badge badge-gray";
     $("#ctx-numbers").textContent = "0 / 1.0M (0.0%)";
     bar.style.width = "0%";
     bar.className = "progress-fill";
     adv.className = "badge badge-gray";
-    adv.textContent = "Idle";
+    adv.textContent = "Chờ";
   }
 
   renderChart(state.chartRange === "hourly" ? (sum.hourly || []) : (sum.daily || []));
@@ -199,7 +199,7 @@ function renderOverview() {
 function renderChart(buckets) {
   const wrap = $("#activity-chart");
   if (!buckets.length) {
-    wrap.innerHTML = `<div class="chart-empty">No traffic data yet. Send a request through Antigravity or click <strong>Probe</strong> to see live metrics.</div>`;
+    wrap.innerHTML = `<div class="chart-empty">Chưa có dữ liệu lưu lượng. Hãy gửi yêu cầu qua Antigravity hoặc bấm <strong>Kiểm tra</strong> để xem số liệu trực tiếp.</div>`;
     return;
   }
   const w = 640, h = 210, padL = 36, padR = 14, padT = 16, padB = 30;
@@ -260,7 +260,7 @@ function renderChart(buckets) {
   wrap.querySelectorAll(".chart-bar-hit").forEach((g) => {
     g.addEventListener("mousemove", (e) => {
       const rect = wrap.getBoundingClientRect();
-      tip.innerHTML = `<strong>${esc(g.dataset.key)}</strong><br/>${g.dataset.req} reqs · ${g.dataset.err} errs<br/>Cache: ${g.dataset.cache} (${g.dataset.pct}%)`;
+      tip.innerHTML = `<strong>${esc(g.dataset.key)}</strong><br/>${g.dataset.req} yêu cầu · ${g.dataset.err} lỗi<br/>Cache: ${g.dataset.cache} (${g.dataset.pct}%)`;
       tip.style.left = Math.min(rect.width - 150, Math.max(8, e.clientX - rect.left + 12)) + "px";
       tip.style.top = Math.max(6, e.clientY - rect.top - 48) + "px";
       tip.classList.add("visible");
@@ -274,13 +274,13 @@ function renderHealth() {
   const health = state.overview.health || [];
   const providers = (state.config && state.config.providers) || [];
   if (!health.length) {
-    list.innerHTML = `<div class="muted">No providers configured. Add a provider in the <strong>Providers &amp; Models</strong> tab.</div>`;
+    list.innerHTML = `<div class="muted">Chưa có nhà cung cấp nào. Hãy thêm nhà cung cấp ở mục <strong>Nhà cung cấp &amp; Model</strong>.</div>`;
     return;
   }
   list.innerHTML = health.map((h) => {
     const prov = providers.find((p) => p.id === h.providerId);
     const badgeCls = h.state === "closed" ? "badge-green" : h.state === "half-open" ? "badge-amber" : "badge-red";
-    const stateLabel = h.state === "closed" ? "Healthy" : h.state === "half-open" ? "Probing" : "Breaker Open";
+    const stateLabel = h.state === "closed" ? "Khỏe mạnh" : h.state === "half-open" ? "Đang dò lại" : "Đang ngắt mạch";
     return `<div class="health-item">
       <div class="health-left">
         <div class="health-title">
@@ -289,7 +289,7 @@ function renderHealth() {
         </div>
         <div class="health-sub">${esc(prov ? prov.baseUrl : "")}${h.lastError ? " • " + esc(h.lastError) : ""}</div>
       </div>
-      <button class="btn btn-secondary btn-sm btn-test-prov" data-provider="${esc(h.providerId)}">Probe</button>
+      <button class="btn btn-secondary btn-sm btn-test-prov" data-provider="${esc(h.providerId)}">Kiểm tra</button>
     </div>`;
   }).join("");
 
@@ -301,7 +301,7 @@ function renderHealth() {
 function renderModelStats(models) {
   const tbody = $("#model-stats-body");
   if (!models.length) {
-    tbody.innerHTML = `<tr><td colspan="7" class="empty-cell">No requests recorded yet.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="empty-cell">Chưa có yêu cầu nào được ghi nhận.</td></tr>`;
     return;
   }
   tbody.innerHTML = models.map((m) => `<tr>
@@ -315,6 +315,17 @@ function renderModelStats(models) {
   </tr>`).join("");
 }
 
+function routeReasonLabel(reason) {
+  const map = {
+    "direct": "Trực tiếp",
+    "background-guard": "Chặn tác vụ nền",
+    "multimodal-reroute": "Đa phương tiện",
+    "fallback": "Dự phòng",
+    "tier": "Theo tầng",
+  };
+  return map[reason] || reason;
+}
+
 function renderRequests() {
   const tbody = $("#requests-body");
   const list = (state.overview.summary?.recentRequests || []).filter((r) => {
@@ -326,7 +337,7 @@ function renderRequests() {
     return hay.includes(state.filter.toLowerCase());
   });
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="7" class="empty-cell">No matching requests.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="empty-cell">Không có yêu cầu nào phù hợp.</td></tr>`;
     return;
   }
   tbody.innerHTML = list.map((r) => {
@@ -338,7 +349,7 @@ function renderRequests() {
     return `<tr>
       <td class="num" style="text-align:left">${esc(t)}</td>
       <td><code>${esc(r.requestedModel)}</code> → <strong>${esc(r.modelRef)}</strong>${r.error ? `<div class="muted" style="color:var(--red)">${esc(r.error)}</div>` : ""}</td>
-      <td><span class="badge ${routeCls}">${esc(r.routeReason)}</span> ${r.stream ? `<span class="badge badge-gray">SSE</span>` : ""}</td>
+      <td><span class="badge ${routeCls}">${esc(routeReasonLabel(r.routeReason))}</span> ${r.stream ? `<span class="badge badge-gray">SSE</span>` : ""}</td>
       <td>${r.effort ? `<code>${esc(r.effort)}</code>` : "—"}</td>
       <td><span class="badge ${statusCls}">${r.statusCode}</span></td>
       <td class="num">${r.latencyMs}ms ${r.ttftMs ? `/ ${r.ttftMs}ms` : ""}</td>
@@ -347,12 +358,12 @@ function renderRequests() {
   }).join("");
 }
 
-// --- Providers & Models Editor ---
+// --- Trình chỉnh sửa Nhà cung cấp & Model ---
 function renderProviders() {
   const container = $("#providers-list");
   const providers = state.config?.providers || [];
   if (!providers.length) {
-    container.innerHTML = `<div class="card"><div class="empty-cell">No providers configured yet. Select a preset above and click <strong>+ Add Provider</strong>.</div></div>`;
+    container.innerHTML = `<div class="card"><div class="empty-cell">Chưa cấu hình nhà cung cấp nào. Hãy chọn mẫu ở trên rồi bấm <strong>+ Thêm nhà cung cấp</strong>.</div></div>`;
     return;
   }
 
@@ -366,56 +377,56 @@ function renderProviders() {
           <strong>${esc(p.name || p.id)}</strong>
           <span class="badge badge-blue">${esc(p.api || "anthropic-messages")}</span>
           ${p.source === "omp" ? `<span class="badge badge-cyan">OMP</span>` : ""}
-          ${hdrCount > 0 ? `<span class="badge badge-gray">${hdrCount} masked headers</span>` : ""}
+          ${hdrCount > 0 ? `<span class="badge badge-gray">${hdrCount} header đã che</span>` : ""}
         </div>
         <div class="btn-row">
-          <button class="btn btn-secondary btn-sm btn-test-editor" data-pi="${pi}">Probe</button>
-          <button class="btn btn-ghost btn-sm btn-add-model" data-pi="${pi}">+ Add Model</button>
-          <button class="btn btn-danger-outline btn-sm btn-del-prov" data-pi="${pi}">Delete</button>
+          <button class="btn btn-secondary btn-sm btn-test-editor" data-pi="${pi}">Kiểm tra</button>
+          <button class="btn btn-ghost btn-sm btn-add-model" data-pi="${pi}">+ Thêm model</button>
+          <button class="btn btn-danger-outline btn-sm btn-del-prov" data-pi="${pi}">Xóa</button>
         </div>
       </div>
 
       <div class="form-grid-3">
-        <div class="field"><label>Provider ID</label><input type="text" class="p-id" value="${esc(p.id)}" /></div>
-        <div class="field"><label>Display Name</label><input type="text" class="p-name" value="${esc(p.name)}" /></div>
+        <div class="field"><label>Mã nhà cung cấp (ID)</label><input type="text" class="p-id" value="${esc(p.id)}" /></div>
+        <div class="field"><label>Tên hiển thị</label><input type="text" class="p-name" value="${esc(p.name)}" /></div>
         <div class="field"><label>Base URL (HTTPS / Localhost)</label><input type="text" class="p-url" value="${esc(p.baseUrl)}" /></div>
         <div class="field">
-          <label>API Dialect</label>
+          <label>Chuẩn API</label>
           <select class="p-api">
             <option value="anthropic-messages" ${p.api === "anthropic-messages" ? "selected" : ""}>anthropic-messages</option>
             <option value="openai-compatible" ${p.api === "openai-compatible" ? "selected" : ""}>openai-compatible</option>
           </select>
         </div>
         <div class="field">
-          <label>Authentication Mode</label>
+          <label>Kiểu xác thực</label>
           <select class="p-auth">
             <option value="apiKey" ${p.auth === "apiKey" ? "selected" : ""}>x-api-key (Anthropic)</option>
             <option value="bearer" ${p.auth === "bearer" ? "selected" : ""}>Authorization: Bearer</option>
-            <option value="none" ${p.auth === "none" ? "selected" : ""}>None</option>
+            <option value="none" ${p.auth === "none" ? "selected" : ""}>Không cần khóa</option>
           </select>
         </div>
         <div class="field">
-          <label>API Key (leave masked value unchanged)</label>
-          <input type="password" class="p-key" value="${esc(p.apiKey || "")}" placeholder="Enter API key..." autocomplete="off" />
+          <label>API Key (giữ nguyên giá trị đã che nếu không đổi)</label>
+          <input type="password" class="p-key" value="${esc(p.apiKey || "")}" placeholder="Nhập API key..." autocomplete="off" />
         </div>
       </div>
 
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:8px 12px;background:var(--bg-elev-2);border:1px solid var(--border);border-radius:6px;">
-        <span class="muted">Discover available models from upstream <code>/v1/models</code> or add manually below.</span>
-        <button class="btn btn-secondary btn-sm btn-fetch-models" data-pi="${pi}">Fetch models</button>
+        <span class="muted">Tự động quét danh sách model từ <code>/v1/models</code> hoặc thêm thủ công bên dưới.</span>
+        <button class="btn btn-secondary btn-sm btn-fetch-models" data-pi="${pi}">Tải danh sách model</button>
       </div>
 
       <div style="margin-top:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <label class="muted">Custom Headers (values automatically masked when saved)</label>
-          <button class="btn btn-ghost btn-sm btn-add-hdr" data-pi="${pi}">+ Add Header</button>
+          <label class="muted">Header tùy chỉnh (giá trị tự động được che khi lưu)</label>
+          <button class="btn btn-ghost btn-sm btn-add-hdr" data-pi="${pi}">+ Thêm Header</button>
         </div>
         <div class="hdr-list">
           ${Object.entries(p.customHeaders || {}).map(([hk, hv]) => `
             <div class="hdr-row">
-              <input type="text" class="h-k" placeholder="Header-Name" value="${esc(hk)}" />
-              <input type="text" class="h-v" placeholder="Header value" value="${esc(hv)}" />
-              <button class="btn btn-danger-outline btn-sm btn-del-hdr">Remove</button>
+              <input type="text" class="h-k" placeholder="Tên-Header" value="${esc(hk)}" />
+              <input type="text" class="h-v" placeholder="Giá trị header" value="${esc(hv)}" />
+              <button class="btn btn-danger-outline btn-sm btn-del-hdr">Xóa</button>
             </div>
           `).join("")}
         </div>
@@ -429,32 +440,32 @@ function renderProviders() {
               <strong>${esc(m.name || m.id)}</strong>
               <code>${esc(p.id)}/${esc(m.id)}</code>
             </div>
-            <button class="btn btn-ghost btn-sm btn-del-model" data-pi="${pi}" data-mi="${mi}">Remove</button>
+            <button class="btn btn-ghost btn-sm btn-del-model" data-pi="${pi}" data-mi="${mi}">Xóa</button>
           </div>
           <div class="form-grid-3">
-            <div class="field"><label>Upstream Model ID</label><input type="text" class="m-id" value="${esc(m.id)}" /></div>
-            <div class="field"><label>Alias</label><input type="text" class="m-alias" value="${esc(m.alias || "")}" /></div>
-            <div class="field"><label>Display Name</label><input type="text" class="m-name" value="${esc(m.name || "")}" /></div>
-            <div class="field"><label>Context Window</label><input type="number" class="m-ctx" value="${m.contextWindow || 200000}" /></div>
-            <div class="field"><label>Max Output Tokens</label><input type="number" class="m-max" value="${m.maxTokens || 32768}" /></div>
+            <div class="field"><label>Mã Model gốc (Upstream ID)</label><input type="text" class="m-id" value="${esc(m.id)}" /></div>
+            <div class="field"><label>Bí danh (Alias)</label><input type="text" class="m-alias" value="${esc(m.alias || "")}" /></div>
+            <div class="field"><label>Tên hiển thị</label><input type="text" class="m-name" value="${esc(m.name || "")}" /></div>
+            <div class="field"><label>Cửa sổ ngữ cảnh (Context)</label><input type="number" class="m-ctx" value="${m.contextWindow || 200000}" /></div>
+            <div class="field"><label>Token đầu ra tối đa</label><input type="number" class="m-max" value="${m.maxTokens || 32768}" /></div>
             <div class="field">
-              <label>Thinking Mode</label>
+              <label>Chế độ suy luận (Thinking)</label>
               <select class="m-think-mode">
-                <option value="anthropic-adaptive" ${m.thinking?.mode === "anthropic-adaptive" ? "selected" : ""}>anthropic-adaptive</option>
-                <option value="enabled" ${m.thinking?.mode === "enabled" ? "selected" : ""}>enabled (budget)</option>
-                <option value="off" ${m.thinking?.mode === "off" || !m.reasoning ? "selected" : ""}>off</option>
+                <option value="anthropic-adaptive" ${m.thinking?.mode === "anthropic-adaptive" ? "selected" : ""}>anthropic-adaptive (tự thích ứng)</option>
+                <option value="enabled" ${m.thinking?.mode === "enabled" ? "selected" : ""}>enabled (theo ngân sách token)</option>
+                <option value="off" ${m.thinking?.mode === "off" || !m.reasoning ? "selected" : ""}>off (tắt)</option>
               </select>
             </div>
-            <div class="field"><label>Default Effort</label><input type="text" class="m-effort" value="${esc(m.thinking?.defaultLevel || "high")}" /></div>
-            <div class="field"><label>Budget Tokens (if enabled)</label><input type="number" class="m-budget" value="${m.thinking?.budgetTokens || 0}" /></div>
-            <div class="field"><label>Supported Efforts (comma-separated)</label><input type="text" class="m-efforts" value="${esc((m.thinking?.efforts || []).join(", "))}" /></div>
+            <div class="field"><label>Mức mặc định</label><input type="text" class="m-effort" value="${esc(m.thinking?.defaultLevel || "high")}" /></div>
+            <div class="field"><label>Ngân sách Token suy luận</label><input type="number" class="m-budget" value="${m.thinking?.budgetTokens || 0}" /></div>
+            <div class="field"><label>Các mức hỗ trợ (phân tách dấu phẩy)</label><input type="text" class="m-efforts" value="${esc((m.thinking?.efforts || []).join(", "))}" /></div>
             <div class="field" style="grid-column:span 2;">
-              <label>Inputs &amp; Capabilities</label>
+              <label>Đầu vào &amp; Tính năng</label>
               <div class="checks-row">
-                <label class="check-pill"><input type="checkbox" class="m-in-text" ${(m.inputs || ["text"]).includes("text") ? "checked" : ""} /> Text</label>
-                <label class="check-pill"><input type="checkbox" class="m-in-image" ${(m.inputs || []).includes("image") ? "checked" : ""} /> Image</label>
+                <label class="check-pill"><input type="checkbox" class="m-in-text" ${(m.inputs || ["text"]).includes("text") ? "checked" : ""} /> Văn bản</label>
+                <label class="check-pill"><input type="checkbox" class="m-in-image" ${(m.inputs || []).includes("image") ? "checked" : ""} /> Hình ảnh</label>
                 <label class="check-pill"><input type="checkbox" class="m-in-video" ${(m.inputs || []).includes("video") ? "checked" : ""} /> Video</label>
-                <label class="check-pill"><input type="checkbox" class="m-tools" ${m.supportsTools !== false ? "checked" : ""} /> Tools</label>
+                <label class="check-pill"><input type="checkbox" class="m-tools" ${m.supportsTools !== false ? "checked" : ""} /> Gọi công cụ (Tools)</label>
               </div>
             </div>
           </div>
@@ -523,7 +534,7 @@ function bindProviderEvents() {
       state.config.providers[pi].models.push({
         id: "new-model",
         alias: "new-model",
-        name: "New Model",
+        name: "Model mới",
         enabled: true,
         inputs: ["text"],
         reasoning: true,
@@ -585,7 +596,7 @@ function bindProviderEvents() {
   });
 }
 
-// --- Routing & Guardrails Form ---
+// --- Biểu mẫu Định tuyến & Bảo vệ ---
 function allModelOptions() {
   const opts = [];
   for (const p of state.config?.providers || []) {
@@ -598,7 +609,7 @@ function allModelOptions() {
 
 function populateSelect(sel, value) {
   const opts = allModelOptions();
-  sel.innerHTML = `<option value="">— Unset —</option>` +
+  sel.innerHTML = `<option value="">— Chưa chọn —</option>` +
     opts.map((o) => `<option value="${esc(o.ref)}" ${o.ref === value ? "selected" : ""}>${esc(o.label)}</option>`).join("");
 }
 
@@ -676,35 +687,35 @@ function renderAntigravity() {
   const dh = agy.desktopHook || {};
   const ide = agy.ide || {};
   const deskBadge = dh.installed
-    ? `<span class="badge badge-green">Desktop Hook: Active</span>`
-    : `<span class="badge badge-amber">Desktop Hook: Inactive</span>`;
+    ? `<span class="badge badge-green">Hook Desktop: Đã bật</span>`
+    : `<span class="badge badge-amber">Hook Desktop: Chưa bật</span>`;
   const cliBadge = (agy.pendingKeys || []).length === 0 && (agy.syncedKeys || []).length > 0
-    ? `<span class="badge badge-green">CLI: ${(agy.syncedKeys || []).length} models synced</span>`
-    : `<span class="badge badge-amber">CLI: ${(agy.pendingKeys || []).length} pending</span>`;
+    ? `<span class="badge badge-green">CLI: Đã đồng bộ ${(agy.syncedKeys || []).length} model</span>`
+    : `<span class="badge badge-amber">CLI: Chờ ${(agy.pendingKeys || []).length} model</span>`;
   const ideBadge = !ide.installed
-    ? `<span class="badge">IDE: Not detected</span>`
+    ? `<span class="badge">IDE: Không phát hiện</span>`
     : ide.inSync
-      ? `<span class="badge badge-green">IDE: Synced</span>`
-      : `<span class="badge badge-amber">IDE: Pending</span>`;
+      ? `<span class="badge badge-green">IDE: Đã đồng bộ</span>`
+      : `<span class="badge badge-amber">IDE: Chờ đồng bộ</span>`;
   $("#agy-sync-box").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-      <strong>Integration Status</strong>
+      <strong>Trạng thái tích hợp</strong>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">${deskBadge} ${cliBadge} ${ideBadge}</div>
     </div>
-    <div class="muted">Desktop Hook / Launcher: <code>${esc(dh.rcFile || dh.envFile || "—")}</code> (fail-safe when gateway is offline)</div>
-    <div class="muted">CLI Settings: <code>${esc(agy.settingsPath)}</code> ${agy.backupExists ? "• backup (.agy-byom.bak) present" : ""}</div>
-    ${ide.installed ? `<div class="muted">IDE Settings: <code>${esc(ide.settingsPath)}</code> ${ide.backupExists ? "• backup (.agy-byom.bak) present" : ""}${ide.note ? ` • <span style="color:var(--amber,#f59e0b);">${esc(ide.note)}</span>` : ""}</div>` : ""}
-    <div class="muted" style="margin-top:8px;color:var(--cyan);">Restart Antigravity Desktop / IDE once after enabling integration so BYOM models appear alongside native models.</div>
+    <div class="muted">Hook / Trình khởi chạy: <code>${esc(dh.rcFile || dh.envFile || "—")}</code> (an toàn khi gateway tắt)</div>
+    <div class="muted">Cấu hình CLI: <code>${esc(agy.settingsPath)}</code> ${agy.backupExists ? "• đã có bản sao lưu (.agy-byom.bak)" : ""}</div>
+    ${ide.installed ? `<div class="muted">Cấu hình IDE: <code>${esc(ide.settingsPath)}</code> ${ide.backupExists ? "• đã có bản sao lưu (.agy-byom.bak)" : ""}${ide.note ? ` • <span style="color:var(--amber,#f59e0b);">${esc(ide.note)}</span>` : ""}</div>` : ""}
+    <div class="muted" style="margin-top:8px;color:var(--cyan);">Trên Windows, hãy tắt hẳn Antigravity IDE và mở lại bằng shortcut <strong>Antigravity IDE (BYOM)</strong> trên Desktop để các model BYOM hiển thị song song cùng model gốc.</div>
   `;
   const snippetObj = {
     modelProvider: "gemini",
     customModelsConfig: { customModels: agy.snippet || [] },
   };
   $("#agy-snippet").textContent = JSON.stringify(snippetObj, null, 2);
-  $("#cli-os-snippet").textContent = CLI_SNIPPETS[state.osTab] || CLI_SNIPPETS.unix;
+  $("#cli-os-snippet").textContent = CLI_SNIPPETS[state.osTab] || CLI_SNIPPETS.win;
 }
 
-// --- Actions ---
+// --- Thao tác ---
 async function saveConfig() {
   collectRoutingAndSettings();
   const btn = $("#btn-save-global");
@@ -717,15 +728,15 @@ async function saveConfig() {
     state.config = res.config;
     markDirty(false);
     if (res.synced) {
-      toast("Saved & applied to Antigravity.");
+      toast("Đã lưu và áp dụng đồng bộ sang Antigravity.");
     } else if (res.syncError) {
-      toast("Saved vault. Antigravity sync note: " + res.syncError, "err");
+      toast("Đã lưu cấu hình. Lưu ý đồng bộ Antigravity: " + res.syncError, "err");
     } else {
-      toast("Saved configuration safely to 0600 vault.");
+      toast("Đã lưu cấu hình an toàn vào kho 0600.");
     }
     await loadAll(false);
   } catch (err) {
-    toast("Failed to save configuration: " + err.message, "err");
+    toast("Lưu cấu hình thất bại: " + err.message, "err");
   } finally {
     btn.disabled = false;
   }
@@ -745,20 +756,20 @@ async function runLiveTest(providerOrId, modelId, btn) {
     : { providerId: providerOrId, modelId: modelId || "" };
   const oldText = btn.textContent;
   btn.disabled = true;
-  btn.textContent = "Probing...";
+  btn.textContent = "Đang thử...";
   try {
     const res = await api("/api/v1/providers/test", {
       method: "POST",
       body: JSON.stringify(payload),
     });
     if (res.ok) {
-      toast(`${res.providerId}/${res.modelId} OK — ${res.latencyMs}ms (${res.inputTokens} in / ${res.outputTokens} out)`);
+      toast(`${res.providerId}/${res.modelId} thành công — ${res.latencyMs}ms (${res.inputTokens} vào / ${res.outputTokens} ra)`);
     } else {
-      toast(`${res.providerId} failed (${res.latencyMs}ms): ${res.error}`, "err");
+      toast(`${res.providerId} thất bại (${res.latencyMs}ms): ${res.error}`, "err");
     }
     await loadAll(true);
   } catch (err) {
-    toast("Probe error: " + err.message, "err");
+    toast("Lỗi kiểm tra kết nối: " + err.message, "err");
   } finally {
     btn.disabled = false;
     btn.textContent = oldText;
@@ -767,10 +778,10 @@ async function runLiveTest(providerOrId, modelId, btn) {
 
 async function fetchModelsForProvider(pi, btn) {
   const p = state.config.providers[pi];
-  if (!p || !p.baseUrl) { toast("Enter a Base URL first.", "err"); return; }
+  if (!p || !p.baseUrl) { toast("Hãy nhập Base URL trước.", "err"); return; }
   const old = btn.textContent;
   btn.disabled = true;
-  btn.textContent = "Fetching...";
+  btn.textContent = "Đang tải...";
   try {
     const res = await api("/api/v1/providers/models", {
       method: "POST",
@@ -783,9 +794,9 @@ async function fetchModelsForProvider(pi, btn) {
         customHeaders: p.customHeaders || {},
       }),
     });
-    if (!res.ok) throw new Error(res.error || "discovery failed");
+    if (!res.ok) throw new Error(res.error || "tải danh sách thất bại");
     const discovered = res.models || [];
-    if (!discovered.length) { toast("Upstream returned no models.", "err"); return; }
+    if (!discovered.length) { toast("Upstream không trả về model nào.", "err"); return; }
     const existing = new Set((p.models || []).map((m) => m.id));
     let added = 0;
     for (const dm of discovered) {
@@ -802,9 +813,9 @@ async function fetchModelsForProvider(pi, btn) {
     markDirty(true);
     renderProviders();
     renderRoutingForm();
-    toast(`Fetched ${discovered.length} models (${added} added). Click Save & Apply to persist.`);
+    toast(`Đã tải ${discovered.length} model (thêm mới ${added}). Bấm Lưu & Áp dụng để ghi lại.`);
   } catch (err) {
-    toast("Fetch models failed: " + err.message, "err");
+    toast("Tải danh sách model thất bại: " + err.message, "err");
   } finally {
     btn.disabled = false;
     btn.textContent = old;
@@ -822,9 +833,9 @@ function renderOnboardingAndStatus() {
 
   if (!provs.length) {
     banner.classList.remove("hidden");
-    $("#onboard-title").textContent = "Welcome to BYOM Studio";
-    $("#onboard-sub").textContent = "Add your first provider, paste your API key, fetch models, and save to start using custom models in Antigravity.";
-    $("#btn-onboard-action").textContent = "Add provider";
+    $("#onboard-title").textContent = "Chào mừng đến với BYOM Studio";
+    $("#onboard-sub").textContent = "Thêm nhà cung cấp đầu tiên, dán API key, tải danh sách model và lưu lại để bắt đầu dùng model tùy chỉnh trong Antigravity.";
+    $("#btn-onboard-action").textContent = "Thêm nhà cung cấp";
     status.classList.add("hidden");
     return;
   }
@@ -835,29 +846,31 @@ function renderOnboardingAndStatus() {
   const idePending = agy.ide?.installed && !agy.ide?.inSync;
   if (pending > 0 || !hookOk || idePending) {
     banner.classList.remove("hidden");
-    $("#onboard-title").textContent = "Almost ready";
+    $("#onboard-title").textContent = "Sắp hoàn tất";
     $("#onboard-sub").textContent = pending > 0
-      ? `${pending} model(s) pending Antigravity sync. Click Save & Apply or Apply now.`
+      ? `Còn ${pending} model chờ đồng bộ sang Antigravity. Bấm Lưu & Áp dụng hoặc Áp dụng ngay.`
       : idePending
-        ? "Antigravity IDE settings pending sync. Click Apply now to enable IDE integration."
-        : "Desktop hook inactive. Click Apply now to enable Antigravity integration.";
-    $("#btn-onboard-action").textContent = "Apply now";
+        ? "Cài đặt Antigravity IDE đang chờ đồng bộ. Bấm Áp dụng ngay để kích hoạt tích hợp IDE."
+        : "Hook Desktop chưa bật. Bấm Áp dụng ngay để kích hoạt tích hợp Antigravity.";
+    $("#btn-onboard-action").textContent = "Áp dụng ngay";
     status.classList.remove("hidden");
-    statusText.textContent = `Antigravity integration pending (${pending} models${idePending ? ", IDE" : ""}).`;
+    statusText.textContent = `Tích hợp Antigravity đang chờ (${pending} model${idePending ? ", IDE" : ""}).`;
     statusBtn.classList.remove("hidden");
   } else {
     banner.classList.add("hidden");
     status.classList.remove("hidden");
     const ideNote = agy.ide?.installed ? " + IDE" : "";
-    statusText.textContent = `Ready — ${synced} BYOM model(s) synced to Antigravity${ideNote}. Native Google models untouched.`;
+    statusText.textContent = `Sẵn sàng — đã đồng bộ ${synced} model BYOM sang Antigravity${ideNote}. Model Google gốc được giữ nguyên.`;
     statusBtn.classList.add("hidden");
   }
 }
 
-// --- Init Event Listeners ---
+// --- Khởi tạo sự kiện ---
 function init() {
   const savedTheme = localStorage.getItem("agy-byom-theme") || "dark";
   document.documentElement.dataset.theme = savedTheme;
+
+  $$("#os-cmd-tabs .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.os === state.osTab));
 
   $$(".nav-item").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -890,7 +903,7 @@ function init() {
     btn.addEventListener("click", () => {
       state.osTab = btn.dataset.os;
       $$("#os-cmd-tabs .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
-      $("#cli-os-snippet").textContent = CLI_SNIPPETS[state.osTab] || CLI_SNIPPETS.unix;
+      $("#cli-os-snippet").textContent = CLI_SNIPPETS[state.osTab] || CLI_SNIPPETS.win;
     });
   });
 
@@ -911,7 +924,7 @@ function init() {
       openai: { id: "openai-" + n, name: "OpenAI-Compatible " + n, api: "openai-compatible", auth: "bearer", baseUrl: "https://api.openai.com/v1", model: "gpt-4.1" },
       openrouter: { id: "openrouter-" + n, name: "OpenRouter " + n, api: "openai-compatible", auth: "bearer", baseUrl: "https://openrouter.ai/api/v1", model: "anthropic/claude-sonnet-4.5" },
       deepseek: { id: "deepseek-" + n, name: "DeepSeek " + n, api: "openai-compatible", auth: "bearer", baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat" },
-      ollama: { id: "local-" + n, name: "Local HTTP " + n, api: "openai-compatible", auth: "none", baseUrl: "http://127.0.0.1:11434/v1", model: "llama3.3" },
+      ollama: { id: "local-" + n, name: "HTTP Cục bộ " + n, api: "openai-compatible", auth: "none", baseUrl: "http://127.0.0.1:11434/v1", model: "llama3.3" },
     };
     const p = presets[kind] || presets.openai;
     state.config.providers.push({
@@ -961,9 +974,9 @@ function init() {
     try {
       if (state.dirty) await saveConfig();
       await api("/api/v1/antigravity/sync", { method: "POST", body: JSON.stringify({ action: "apply" }) });
-      toast("Applied Antigravity integration.");
+      toast("Đã áp dụng tích hợp Antigravity.");
       loadAll(true);
-    } catch (err) { toast("Apply failed: " + err.message, "err"); }
+    } catch (err) { toast("Áp dụng thất bại: " + err.message, "err"); }
   });
 
   ["#tab-routing", "#tab-antigravity"].forEach((sel) => {
@@ -978,13 +991,13 @@ function init() {
 
   $("#btn-reset-metrics").addEventListener("click", async () => {
     await api("/api/v1/metrics/reset", { method: "POST" });
-    toast("Cleared telemetry metrics.");
+    toast("Đã xóa toàn bộ số liệu giám sát.");
     loadAll(true);
   });
 
   $("#btn-reset-breakers").addEventListener("click", async () => {
     await api("/api/v1/breaker/reset", { method: "POST" });
-    toast("Reset all circuit breakers.");
+    toast("Đã đặt lại toàn bộ bộ ngắt mạch.");
     loadAll(true);
   });
 
@@ -992,29 +1005,29 @@ function init() {
     if (state.dirty) await saveConfig();
     try {
       await api("/api/v1/antigravity/sync", { method: "POST", body: JSON.stringify({ action: "apply" }) });
-      toast("Synced BYOM models to Antigravity (native OAuth untouched).");
+      toast("Đã đồng bộ model BYOM sang Antigravity (OAuth gốc giữ nguyên).");
       loadAll(true);
     } catch (err) {
-      toast("Sync failed: " + err.message, "err");
+      toast("Đồng bộ thất bại: " + err.message, "err");
     }
   });
 
   $("#btn-agy-remove").addEventListener("click", async () => {
     try {
       await api("/api/v1/antigravity/sync", { method: "POST", body: JSON.stringify({ action: "remove" }) });
-      toast("Removed BYOM models & hooks from Antigravity.");
+      toast("Đã gỡ bỏ model BYOM và hook khỏi Antigravity.");
       loadAll(true);
     } catch (err) {
-      toast("Remove failed: " + err.message, "err");
+      toast("Gỡ tích hợp thất bại: " + err.message, "err");
     }
   });
 
   $("#btn-copy-snippet").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText($("#agy-snippet").textContent);
-      toast("Copied JSON snippet to clipboard.");
+      toast("Đã chép đoạn JSON vào bộ nhớ tạm.");
     } catch {
-      toast("Clipboard unavailable — copy manually from code block.", "err");
+      toast("Không truy cập được bộ nhớ tạm — hãy sao chép thủ công từ khung mã.", "err");
     }
   });
 

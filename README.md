@@ -1,72 +1,37 @@
-# agy-byom — BYOM / BYOK for Google Antigravity
+# agy-byom — BYOM / BYOK cho Google Antigravity (Bản Tiếng Việt)
 
 [![CI](https://github.com/laoto2/agy-byom/actions/workflows/ci.yml/badge.svg)](https://github.com/laoto2/agy-byom/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/laoto2/agy-byom?sort=semver)](https://github.com/laoto2/agy-byom/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/laoto2/agy-byom?style=social)](https://github.com/laoto2/agy-byom/stargazers)
 
-**Bring Your Own Model & Key into Google Antigravity — App 2.0, IDE, and CLI.** Add any OpenAI-compatible or Anthropic Messages model — OpenRouter, DeepSeek, Ollama, vLLM, or your own API — to the **model picker** and **Executor Model** slot, running **side-by-side with native Gemini, Claude, and GPT models**. Your Google OAuth session stays untouched.
+**Mang Model & API Key riêng (BYOM / BYOK) vào Google Antigravity — App 2.0, Antigravity IDE và CLI.** Thêm bất kỳ model tương thích OpenAI hoặc Anthropic Messages nào — OpenRouter, DeepSeek, Ollama, vLLM hoặc API riêng của bạn — vào **danh sách chọn Model** và ô **Executor Model**, chạy **song song với các model gốc Gemini, Claude và GPT**. Phiên đăng nhập Google OAuth của bạn được giữ nguyên hoàn toàn.
 
 <p align="center">
-  <img src="docs/images/byom-studio.png" alt="BYOM Studio sidecar inside Antigravity IDE — live KPIs, cache hit rate, traffic chart, and context window" width="720" />
+  <img src="docs/images/byom-studio.png" alt="BYOM Studio sidecar bên trong Antigravity IDE" width="720" />
 </p>
 
-> **BYOM** (Bring Your Own Model) · **BYOK** (Bring Your Own Key) · Local-first · Zero OAuth interference · Linux / macOS / Windows
+> **BYOM** (Bring Your Own Model) · **BYOK** (Bring Your Own Key) · Chạy cục bộ (Local-first) · Không ảnh hưởng Google OAuth · Hỗ trợ Windows / Linux / macOS
 
 ---
 
-## Why agy-byom?
+## Tại sao dùng agy-byom?
 
-Antigravity ships with excellent native models, but you may already pay for OpenRouter, DeepSeek, a local Ollama box, or a private Anthropic-compatible endpoint. **agy-byom** is a single-binary local gateway that registers those models into Antigravity's catalog so you can pick them like any built-in model — including as the **Executor** in Orchestrator mode — without replacing or interfering with your existing Google subscription.
+Antigravity có sẵn các model gốc rất mạnh, nhưng có thể bạn đang có sẵn API của OpenRouter, DeepSeek, Ollama cục bộ hoặc endpoint tương thích OpenAI/Anthropic riêng. **agy-byom** là một gateway cục bộ đóng gói gọn trong **1 file chạy duy nhất**, giúp đăng ký các model riêng đó trực tiếp vào danh mục của Antigravity để chọn dùng như model có sẵn — kể cả làm **Executor** trong chế độ Orchestrator — mà không ghi đè hay ảnh hưởng tới gói đăng ký Google hiện tại.
 
-| You get | How |
+| Tính năng | Cách hoạt động |
 |---|---|
-| **Custom models in the picker** | Injected into unused placeholder slots (`MODEL_PLACEHOLDER_M334..M365`) alongside Gemini / Claude / GPT |
-| **Custom Executor Model** | Registered in `orchestrator-model-roles.executors` — pick your BYOK model for searches, edits, builds, and tests |
-| **Native models untouched** | All Google/Claude/GPT requests pass through with your session OAuth headers intact |
-| **App 2.0 + IDE + CLI** | One `Save & Apply` syncs all three Antigravity surfaces — the same BYOM models show up in both the App and the IDE pickers; IDE settings are merged safely with backup, secrets preserved |
-| **Thinking effort control** | Low / High / Extra effort levels mapped to Anthropic adaptive thinking or OpenAI reasoning |
-| **All-in-one Studio UI** | Configure providers, fetch models, test, save & apply — inside the IDE sidecar, no browser needed |
+| **Model riêng ngay trong danh sách chọn** | Chèn vào các khe dự phòng chưa dùng (`MODEL_PLACEHOLDER_M334..M365`) song song với Gemini / Claude / GPT |
+| **Model Executor tùy chỉnh** | Đăng ký vào `orchestrator-model-roles.executors` — chọn model BYOK cho tác vụ tìm kiếm, sửa code, build và test |
+| **Giữ nguyên model gốc** | Mọi yêu cầu tới Google/Claude/GPT đi thẳng với header OAuth gốc của bạn |
+| **Hỗ trợ đủ App 2.0 + IDE + CLI** | Một lần bấm `Lưu & Áp dụng` đồng bộ cả 3 bề mặt; trên Windows tự tạo sẵn bộ khởi chạy `launch-antigravity-ide.vbs` và shortcut Desktop **`Antigravity IDE (BYOM)`** cho Antigravity IDE 1.107+ (`agy.exe --hub`) |
+| **Điều khiển mức suy luận (Thinking)** | Ánh xạ mức Low / Medium / High / Extra sang adaptive thinking của Anthropic hoặc reasoning của OpenAI |
+| **Giao diện BYOM Studio tiếng Việt** | Cấu hình nhà cung cấp, quét danh sách model, kiểm tra kết nối, lưu & áp dụng ngay trong panel bên phải IDE |
 
 ---
 
-## Screenshots
+## Cài đặt nhanh
 
-### BYOM models in the Antigravity model picker — App 2.0 **and** IDE
-
-The same custom models appear in **both** products: the **Antigravity App 2.0** and the **Antigravity IDE**, right next to native Gemini, Claude, and GPT entries, with full thinking-effort submenus:
-
-**Antigravity App 2.0:**
-
-![Antigravity App 2.0 model picker showing MiniMax M3.1 Flash and Qwen 4 Max alongside native Gemini and Claude models with Low/High/Extra thinking effort](docs/images/model-picker.png)
-
-**Antigravity IDE** — identical picker, same models, same effort levels:
-
-![Antigravity IDE model picker showing MiniMax M3.1 Flash and Qwen 4 Max with Low/Medium/High thinking effort alongside native Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6, and GPT-OSS 120B](docs/images/ide-model-picker.png)
-
-### Custom model as Executor in Orchestrator Settings
-
-Pick any BYOK model as the **Executor Model** while keeping a native model as Orchestrator — or mix and match freely:
-
-![Antigravity Orchestrator Settings with Qwen 4 Max selected as Executor Model alongside native Gemini and Claude options](docs/images/executor-model.png)
-
-### BYOM Studio — configure everything inside the IDE
-
-Live telemetry, provider management, model discovery, routing, guardrails, and Antigravity sync in one sidecar panel:
-
-![BYOM Studio sidecar panel showing requests, cache hit rate, estimated API value, context window, and traffic chart](docs/images/byom-studio.png)
-
----
-
-## Quick Start
-
-### One-liner (no Go, no clone — prebuilt binary)
-
-**Linux / macOS:**
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/laoto2/agy-byom/main/get.sh | bash
-```
+### 1 dòng lệnh (không cần Go, không cần clone — tải sẵn binary)
 
 **Windows (PowerShell):**
 
@@ -74,17 +39,16 @@ curl -fsSL https://raw.githubusercontent.com/laoto2/agy-byom/main/get.sh | bash
 irm https://raw.githubusercontent.com/laoto2/agy-byom/main/get.ps1 | iex
 ```
 
-Downloads the latest [release binary](https://github.com/laoto2/agy-byom/releases/latest) (checksum-verified), installs the background service + Antigravity integration (App 2.0 / IDE / CLI), and the **BYOM Studio** plugin — all embedded in a single binary.
-
-<details>
-<summary>Build from source instead (Go 1.26+)</summary>
-
 **Linux / macOS:**
 
 ```bash
-git clone https://github.com/laoto2/agy-byom.git && cd agy-byom
-./install.sh              # or: make setup
+curl -fsSL https://raw.githubusercontent.com/laoto2/agy-byom/main/get.sh | bash
 ```
+
+Lệnh trên sẽ tự động tải bản [release binary](https://github.com/laoto2/agy-byom/releases/latest) mới nhất (kiểm tra mã SHA256), cài dịch vụ tự chạy nền, tích hợp Antigravity (App 2.0 / IDE / CLI), cài plugin **BYOM Studio** (đã nhúng sẵn trong binary) và trên Windows sẽ tự tạo luôn shortcut **`Antigravity IDE (BYOM)`** trên Desktop.
+
+<details>
+<summary>Hoặc build từ mã nguồn (cần Go 1.26+)</summary>
 
 **Windows (PowerShell):**
 
@@ -93,20 +57,35 @@ git clone https://github.com/laoto2/agy-byom.git; cd agy-byom
 .\install.ps1
 ```
 
-This builds the binary, creates a `0600` config vault, installs the background service + Antigravity desktop hook, and installs the **BYOM Studio** plugin.
+**Linux / macOS:**
+
+```bash
+git clone https://github.com/laoto2/agy-byom.git && cd agy-byom
+./install.sh              # hoặc: make setup
+```
 
 </details>
 
-### Then: add a model in 3 clicks
+### Thêm model chỉ trong 3 bước
 
-1. Open **Antigravity IDE** → right pane → **BYOM Studio** (or `http://127.0.0.1:24180/ui/`).
-2. **Providers & APIs** → pick a preset (OpenAI-Compatible, Anthropic, OpenRouter, DeepSeek, Ollama/vLLM) → paste **Base URL** + **API key** → **Fetch models** → **Test**.
-3. **Save & Apply** → restart Antigravity (App 2.0 and/or IDE) once → your models appear in the **model picker** and **Executor Model** dropdown, ready to use alongside native models.
+1. Trên **Windows**, tắt hẳn toàn bộ cửa sổ Antigravity IDE rồi mở lại bằng shortcut **`Antigravity IDE (BYOM)`** trên Desktop (trên Linux/macOS chỉ cần mở lại Antigravity).
+2. Mở **BYOM Studio** ở khung bên phải IDE (hoặc mở `http://127.0.0.1:24180/ui/`).
+3. Vào mục **Nhà cung cấp & API** → chọn mẫu (OpenAI-Compatible, Anthropic, OpenRouter, DeepSeek, Ollama/vLLM) → dán **Base URL** + **API key** → bấm **Tải model** → **Kiểm tra** → bấm **Lưu & Áp dụng**.
+4. Khởi động lại Antigravity một lần (trên Windows mở bằng **`Antigravity IDE (BYOM)`**) → các model của bạn sẽ hiện ngay trong danh sách chọn **Model** và **Executor Model** bên cạnh model gốc.
 
-> **Antigravity IDE support (Windows & Linux/macOS):** `Save & Apply` merges `jetski.cloudCodeUrl` + language-server env into `settings.json` (for legacy LS builds) **and** on Windows generates `%APPDATA%\agy-byom\launch-antigravity-ide.vbs` + a Desktop shortcut **`Antigravity IDE (BYOM)`** (for `Antigravity IDE 1.107+` running `agy.exe --hub`). Launching via **`Antigravity IDE (BYOM)`** automatically ensures the local gateway is running independently and passes `CLOUD_CODE_URL` / `GOOGLE_GEMINI_BASE_URL` / `GEMINI_API_KEY` to `agy.exe --hub` without touching global system env vars. All your existing IDE settings and secrets are preserved, with a one-time `.agy-byom.bak` backup. `agy-byom doctor` reports IDE sync status.
+> **Hỗ trợ Antigravity IDE trên Windows (`1.107+` dùng `agy.exe --hub`):** `Lưu & Áp dụng` vừa đồng bộ `settings.json` (cho bản LS cũ) vừa sinh sẵn `%APPDATA%\agy-byom\launch-antigravity-ide.vbs` và shortcut Desktop **`Antigravity IDE (BYOM)`**. Khi mở bằng shortcut này, trình khởi chạy tự đảm bảo gateway `agy-byom.exe` đang chạy nền độc lập rồi truyền `CLOUD_CODE_URL` / `GOOGLE_GEMINI_BASE_URL` / `GEMINI_API_KEY` riêng cho `Antigravity IDE.exe` mà không làm bẩn biến môi trường toàn hệ thống.
 
 <details>
-<summary>Manual install &amp; optional OMP import</summary>
+<summary>Cài thủ công &amp; nhập cấu hình từ OMP (tùy chọn)</summary>
+
+```powershell
+# Windows
+$env:GOOS="windows"; $env:GOARCH="amd64"
+go build -trimpath -ldflags="-s -w" -o agy-byom.exe .\cmd\agy-byom
+.\agy-byom.exe install
+.\agy-byom.exe install-plugin
+.\agy-byom.exe doctor
+```
 
 ```bash
 # Linux / macOS
@@ -114,72 +93,66 @@ make install-local
 agy-byom install
 agy-byom install-plugin
 agy-byom doctor
-
-# Windows
-go build -trimpath -ldflags="-s -w" -o agy-byom.exe .\cmd\agy-byom
-.\agy-byom.exe install
-.\agy-byom.exe install-plugin
-.\agy-byom.exe doctor
 ```
 
-Optional legacy migration: `agy-byom sync-omp` imports `~/.omp/agent/models.yml` if present.
+Nhập cấu hình từ OMP nếu có (`~/.omp/agent/models.yml`): `agy-byom sync-omp`.
 
 </details>
 
-See [docs/CROSS_PLATFORM.md](docs/CROSS_PLATFORM.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for details.
+Xem thêm [docs/CROSS_PLATFORM.md](docs/CROSS_PLATFORM.md) và [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) để biết chi tiết.
 
 ---
 
-## Key Features
+## Tính năng chính
 
-- **Protocol translation:** Gemini wire ↔ Anthropic Messages / OpenAI-compatible, with streaming SSE, tool calling, multimodal (image/video), adaptive thinking budgets, and prompt cache control.
-- **Smart routing:** tier mapping (flash/pro), background-request guard, multimodal auto-reroute, circuit breaker, rate limiting, and automatic fallback on 429/5xx.
-- **BYOM Studio plugin:** all-in-one sidecar UI + MCP observability tools (`byom_status`, `byom_stats`, `byom_routes`). No lifecycle hooks (safe for both App 2.0 and IDE).
-- **Embedded Web UI:** full control plane at `http://127.0.0.1:24180/ui/` for headless/CLI use.
-- **Local-first security:** loopback-only binding, DNS-rebinding protection, SSRF guards on upstream URLs and redirects, `0600` vault, masked secrets in all API responses, prompt-free telemetry.
+- **Chuyển đổi giao thức:** Gemini wire ↔ Anthropic Messages / OpenAI-compatible, hỗ trợ streaming SSE, gọi công cụ (tool calling), đa phương tiện (ảnh/video), ngân sách thinking thích ứng và kiểm soát prompt cache.
+- **Định tuyến thông minh:** ánh xạ tầng (flash/pro), chặn tác vụ nền (background guard), tự chuyển đa phương tiện, ngắt mạch (circuit breaker), giới hạn tốc độ và tự động dự phòng khi gặp lỗi 429/5xx.
+- **Plugin BYOM Studio:** giao diện điều khiển tiếng Việt tích hợp ngay trong sidecar IDE + công cụ MCP chỉ đọc (`byom_status`, `byom_stats`, `byom_routes`). Không đăng ký lifecycle hook (an toàn tuyệt đối cho cả App 2.0 và IDE).
+- **Web UI nhúng sẵn:** bảng điều khiển đầy đủ tại `http://127.0.0.1:24180/ui/`.
+- **Bảo mật ưu tiên cục bộ (Local-first):** chỉ lắng nghe loopback `127.0.0.1`, chống DNS-rebinding, chặn SSRF trên URL và chuyển hướng upstream, kho cấu hình quyền `0600`, che khóa bí mật trên mọi phản hồi API và giám sát không lưu nội dung prompt.
 
 ---
 
-## CLI Reference
+## Bảng lệnh CLI
 
-| Command | Description |
+| Lệnh | Mô tả |
 |---|---|
-| `agy-byom serve` | Start loopback gateway + Web UI |
-| `agy-byom agy [--model ...]` | Launch isolated `agy` CLI session via gateway (OAuth untouched) |
-| `agy-byom install` | Install OS background service + Antigravity hook |
-| `agy-byom install-plugin` | Install BYOM Studio plugin (embedded in the binary; `--source` for a repo copy) |
-| `agy-byom sync-antigravity [--remove]` | Sync/remove custom models in `settings.json` |
-| `agy-byom sync-omp` | Optional: import from OMP `models.yml` |
-| `agy-byom status` / `doctor` | Live status / diagnostics & upstream probes |
-| `agy-byom uninstall [--purge]` | Remove service, hooks, and optionally vault & plugin |
-| `agy-byom mcp` | Run stdio MCP telemetry server |
+| `agy-byom serve` | Khởi chạy gateway cục bộ + giao diện Web UI |
+| `agy-byom agy [--model ...]` | Mở phiên `agy` CLI cô lập đi qua gateway (giữ nguyên OAuth) |
+| `agy-byom install` | Cài dịch vụ chạy nền hệ điều hành + tích hợp Antigravity |
+| `agy-byom install-plugin` | Cài plugin BYOM Studio (nhúng sẵn trong binary; thêm `--source` nếu dùng bản từ repo) |
+| `agy-byom sync-antigravity [--remove]` | Đồng bộ hoặc gỡ cấu hình BYOM khỏi Antigravity |
+| `agy-byom sync-omp` | Tùy chọn: nhập cấu hình từ OMP `models.yml` |
+| `agy-byom status` / `doctor` | Xem trạng thái trực tiếp / chẩn đoán & thử kết nối upstream |
+| `agy-byom uninstall [--purge]` | Gỡ dịch vụ, hook/launcher và tùy chọn xóa sạch kho cấu hình + plugin |
+| `agy-byom mcp` | Chạy máy chủ MCP stdio giám sát |
 
 ---
 
-## Architecture
+## Kiến trúc tổng quan
 
 ```mermaid
 flowchart LR
     A["Antigravity App 2.0 / IDE / CLI"] -->|"Gemini wire"| B["agy-byom (127.0.0.1:24180)"]
-    A -->|"CloudCode catalog"| C["Placeholder slot injector"]
-    B --> D["Guard + Smart Router"]
-    D --> E["Protocol Translator"]
-    E -->|"HTTPS + SSRF guard"| F["Your BYOK providers"]
-    C -.->|"OAuth passthrough"| G["Native Google / Claude / GPT"]
+    A -->|"Danh mục CloudCode"| C["Chèn khe model dự phòng"]
+    B --> D["Bảo vệ + Định tuyến thông minh"]
+    D --> E["Bộ chuyển đổi giao thức"]
+    E -->|"HTTPS + Chặn SSRF"| F["Nhà cung cấp BYOK của bạn"]
+    C -.->|"Đi thẳng OAuth"| G["Google / Claude / GPT gốc"]
     B --> H["BYOM Studio sidecar + Web UI"]
 ```
 
-Native model requests never touch the translator — they pass straight through with your existing OAuth session. BYOM models occupy only unused placeholder enum slots and executor roles.
+Các yêu cầu gửi tới model gốc không đi qua bộ chuyển đổi mà truyền thẳng với phiên OAuth hiện có. Model BYOM chỉ sử dụng các khe enum dự phòng và vai trò executor bổ sung.
 
 ---
 
-## Cross-Platform Builds
+## Build đa nền tảng
 
 ```bash
 make cross
 # dist/agy-byom-{linux-amd64,linux-arm64,darwin-amd64,darwin-arm64,windows-amd64.exe}
 ```
 
-## License
+## Giấy phép
 
 [MIT](LICENSE)

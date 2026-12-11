@@ -1,74 +1,53 @@
-# Architecture & Security Design
+# Kiến trúc & Thiết kế Bảo mật
 
-## 1. Request Pipeline
+## 1. Đường ống xử lý yêu cầu (Request Pipeline)
 
-### A. Gemini Wire Proxy (`/v1beta/*`, `/v1/*`, `/models/*`)
+### A. Proxy chuẩn Gemini (`/v1beta/*`, `/v1/*`, `/models/*`)
 
-1. **Ingress (`internal/server/proxy.go`)**: reads bounded request bodies (up to 32 MB for multimodal payloads). `:countTokens` is estimated locally without hitting upstream providers.
-2. **Guardrails (`internal/router/breaker.go`)**:
-   - Enforces a sliding 60-second rate limit (`MaxRequestsPerMinute`) and concurrency cap (`MaxConcurrent`).
-3. **Smart Router (`internal/router/router.go`)**:
-   - **Background Guard**: detects non-interactive utility requests (no tools/media, small prompt size, e.g., title generation or `/compact` summaries) and routes them to `BackgroundModel` at `minimal` effort.
-   - **Direct Lookup**: resolves `provider/model`, `alias`, or `id` (including optional `@effort` suffix).
-   - **Tier Routing**: maps explicit tier aliases (`flash`, `flash_lite`, `pro`, `byom-fast`, `byom-pro`) and `gemini-*` prefixes.
-   - **Multimodal Reroute**: automatically upgrades text-only targets to `MultimodalModel` when images or video parts are present.
-   - **Fallback & Half-Open Breaker**: orders fallback targets preferring closed breakers or a single half-open probe slot.
-4. **Protocol Translation (`internal/protocol/`)**:
-   - **Anthropic Messages** (`translate_req.go`, `translate_resp.go`, `sanitize.go`):
-     - Normalizes JSON Schema from either `parameters` or `parametersJsonSchema`, strips `$schema`, and enforces top-level `type: "object"`.
-     - Merges adjacent same-role turns, routes `FunctionResponse` to `role: "user"`, orders `thinking` blocks before `tool_use`, clamps `temperature` to `[0, 1]`, and ensures `budget_tokens < max_tokens`.
-     - Runs `sanitizeToolPairs` and `neutralizeDegradedToolCalls` to strip/repair orphaned tool history caused by context compaction.
-     - Places sliding `ephemeral` cache breakpoints within Anthropic's 4-breakpoint limit.
-   - **OpenAI-compatible** (`openai.go`):
-     - Translates unary and streaming `/v1/chat/completions`, `reasoning_effort`, enforces tool-call/result pairing (`sanitizeOpenAIMessages`), preserves explicit notices for non-image media/files, and emits streamed tool calls sorted by index.
+1. **Tiếp nhận (`internal/server/proxy.go`):** đọc phần thân yêu cầu có giới hạn kích thước (tối đa 32 MB cho dữ liệu đa phương tiện). Lệnh `:countTokens` được ước lượng cục bộ không cần gọi upstream.
+2. **Giới hạn an toàn (`internal/router/breaker.go`):** áp dụng giới hạn tốc độ trượt 60 giây (`MaxRequestsPerMinute`) và số yêu cầu đồng thời tối đa (`MaxConcurrent`).
+3. **Định tuyến thông minh (`internal/router/router.go`):**
+   - **Bảo vệ tác vụ nền (Background Guard):** nhận diện các lệnh phụ (tạo tiêu đề, tóm tắt `/compact`) để chuyển sang `BackgroundModel` ở mức `minimal`.
+   - **Tra cứu trực tiếp:** phân giải `provider/model`, `alias` hoặc `id` (hỗ trợ hậu tố `@effort`).
+   - **Định tuyến theo tầng:** ánh xạ các bí danh tầng (`flash`, `flash_lite`, `pro`, `byom-fast`, `byom-pro`).
+   - **Tự chuyển đa phương tiện:** tự động chuyển sang `MultimodalModel` khi yêu cầu có hình ảnh hoặc video mà model đích chỉ hỗ trợ văn bản.
+   - **Dự phòng & ngắt mạch:** sắp xếp các đích dự phòng ưu tiên các mạch đang khỏe hoặc khe dò half-open.
+4. **Chuyển đổi giao thức (`internal/protocol/`):**
+   - **Anthropic Messages (`translate_req.go`, `translate_resp.go`, `sanitize.go`):** chuẩn hóa JSON Schema, gộp lượt cùng vai trò, sắp xếp khối `thinking` trước `tool_use`, sửa các cặp tool bị khuyết do nén ngữ cảnh và chèn tối đa 4 điểm cache `ephemeral`.
+   - **Chuẩn OpenAI (`openai.go`):** chuyển đổi `/v1/chat/completions` cả unary lẫn streaming SSE, truyền `reasoning_effort`, kiểm tra cặp tool-call/result và phát sự kiện tool call đúng thứ tự index.
 
-### B. CloudCode & AICode Interception (`internal/server/cloudcode.go`)
+### B. Tích hợp CloudCode & AICode (`internal/server/cloudcode.go`)
 
-- Only three metadata endpoints are augmented so Antigravity Desktop displays BYOM models alongside native models:
+- Chỉ bổ sung dữ liệu ở 3 endpoint siêu dữ liệu để Antigravity hiển thị model BYOM bên cạnh model gốc:
   - `POST /v1internal:fetchAvailableModels` → `InjectBYOMModelsIntoCatalog`
   - `POST /v1internal:listExperiments` → `InjectOrchestratorRolesIntoExperiments`
-  - `GET /v1alpha:fetchConfig` (AICode Mendel) → `InjectOrchestratorRolesIntoAICodeConfig`
-- All other CloudCode/AICode traffic—including every prompt sent to native Google/Claude/GPT models—is forwarded unmodified via `handleUpstreamPassthrough` with the session's own OAuth headers.
+  - `GET /v1alpha:fetchConfig` → `InjectOrchestratorRolesIntoAICodeConfig`
+- Mọi lưu lượng CloudCode/AICode khác — bao gồm toàn bộ prompt gửi tới model Google/Claude/GPT gốc — đều được truyền thẳng nguyên vẹn với header OAuth của bạn.
 
-### B2. Three Integration Surfaces (`internal/antigravity/`)
+### B2. Ba bề mặt tích hợp (`internal/antigravity/`)
 
-Antigravity ships as three separate products; `ApplySync` enables all detected ones, and `RemoveSync` reverses only what agy-byom owns:
-
-| Surface | Mechanism | Files touched |
+| Bề mặt | Cơ chế | Tệp liên quan |
 |---|---|---|
-| **Desktop App 2.0** | Fail-safe shell env hook injects `CLOUD_CODE_URL` / `GOOGLE_GEMINI_BASE_URL` / `AICODE_ENDPOINT_URL` only when `ANTIGRAVITY_RESOLVING_ENVIRONMENT=1` and `/healthz` responds; scrubs them in child terminals | `env.sh` + login/interactive RC marker block (`envhook.go`) |
-| **CLI (`agy`)** | `customModelsConfig.customModels` entries with `gemini-api://http://127.0.0.1:<port>/models/<id>` names | `~/.gemini/antigravity-cli/settings.json` (`settings.go`) |
-| **Antigravity IDE** (VS Code-based editor) | Two documented user settings merged into the IDE `settings.json`: `jetski.cloudCodeUrl` → gateway (catalog + executor roles flow through the same CloudCode injection as App 2.0), and `codeiumDev.languageServerEnv` → `GEMINI_API_KEY=agy-byom-local` + `GOOGLE_GEMINI_BASE_URL` so the IDE language server's `gemini-api://` client reaches the gateway | `~/.config/Antigravity IDE/User/settings.json` (Linux), `%APPDATA%\Antigravity IDE\User\settings.json` (Windows), `~/Library/Application Support/Antigravity IDE/User/settings.json` (macOS) (`idesettings.go`) |
-
-IDE sync safety rules: every unrelated settings key is preserved (JSONC comments/trailing commas are parsed, values round-tripped); a one-time `0600` `.agy-byom.bak` backup is kept; a real user-provided `GEMINI_API_KEY` or non-loopback `GOOGLE_GEMINI_BASE_URL` is never overwritten or removed; an unparseable file is left byte-identical and reported. OAuth tokens live in the IDE's state database and are never read or written. Restart the IDE once after applying so the language server picks up the new endpoint and env.
-
-### C. Prompt Cache Behavior (what is and is not touched)
-
-There are three distinct "cache" concepts; agy-byom only manages the third:
-
-1. **Native model prompt cache (Google/Claude/GPT via OAuth):** never touched. Native requests bypass the translator entirely (`handleUpstreamPassthrough`), so Google's server-side implicit caching and any client cache hints pass through byte-for-byte. agy-byom writes no cache-disabling flags into `settings.json` or the desktop env hook.
-2. **HTTP `Cache-Control: no-cache` on SSE responses:** this is an HTTP transport header on streaming responses (`text/event-stream`) so intermediaries never buffer or replay a live stream. It has no effect on LLM prompt caching.
-3. **BYOM upstream prompt cache (`cache_control: ephemeral`):** for Anthropic Messages providers, the translator injects up to 4 sliding breakpoints (system, last tool, last two user turns) so multi-turn agent loops get prefix cache hits. Controlled by `routing.promptCacheControl` (default **on**). OpenAI-compatible providers use server-side automatic prefix caching; the gateway only reads `usage.prompt_tokens_details.cached_tokens` for telemetry.
-
-**Background guard and cache:** when a request is classified as a background utility call (title generation, `/compact` summary), it is routed to `BackgroundModel` at `minimal` effort and translated with `SkipCache: true` — no `cache_control` breakpoints are emitted for that one request. Rationale: utility prompts are one-shot and share no prefix with the main conversation; writing an ephemeral cache entry for them would cost a cache-write premium (Anthropic charges ~1.25× for cache creation) with zero chance of a later hit, and would occupy one of the 4 breakpoint slots. This never applies to interactive turns: the guard requires no tools/media, ≤4000 approx input tokens, and an explicit utility hint (or the `flash_lite` tier). The main conversation's cache breakpoints are unaffected.
+| **Antigravity IDE (Windows 1.107+ / `agy --hub`)** | Trình khởi chạy `launch-antigravity-ide.vbs` + `.cmd` (và shortcut Desktop `Antigravity IDE (BYOM)`) tự bật gateway độc lập và nạp `CLOUD_CODE_URL` / `GOOGLE_GEMINI_BASE_URL` / `AICODE_ENDPOINT_URL` / `GEMINI_API_KEY` riêng cho tiến trình IDE | `%APPDATA%\agy-byom\launch-antigravity-ide.{cmd,vbs}` (`envhook.go`) |
+| **Desktop App 2.0 (Linux / macOS)** | Shell hook an toàn chỉ chèn biến môi trường khi `ANTIGRAVITY_RESOLVING_ENVIRONMENT=1` và `/healthz` phản hồi; tự xóa sạch biến ở terminal con | `env.sh` + khối đánh dấu trong shell RC (`envhook.go`) |
+| **Antigravity CLI (`agy`) & IDE LS cũ** | Ghi `customModelsConfig.customModels` vào cấu hình CLI và `jetski.cloudCodeUrl` + `codeiumDev.languageServerEnv` vào `settings.json` của IDE kèm sao lưu `.agy-byom.bak` | `settings.go`, `idesettings.go` |
 
 ---
 
-## 2. Antigravity Plugin & BYOM Studio (`plugin/`)
+## 2. Plugin Antigravity & BYOM Studio (`plugin/`)
 
-The bundled Antigravity plugin gives you an all-in-one **BYOM Studio** control plane directly inside Antigravity IDE alongside agent observability tools:
-- **BYOM Studio Sidecar (`plugin/sidecars/byom_studio/`)**: full 5-tab UI tailored for the IDE side pane (`Overview`, `Providers & APIs`, `Routing & Safety`, `Feed`, `Antigravity Sync`) — configure any custom provider and API dialect (`anthropic-messages` or `openai-compatible`), manage custom headers & thinking parameters, tune guardrails, sync `settings.json`, and monitor live telemetry without opening an external browser.
-- **MCP Server (`plugin/mcp_config.json`)**: exposes read-only tools `byom_status`, `byom_stats`, and `byom_routes` for agents.
-- **No lifecycle hooks**: plugin versions ≤ 1.0.0 shipped a `SessionStart` status-banner hook, but the Antigravity IDE language server (2.5.x) panics (`type mismatch: cannot convert string to message` in its proto scrubber) when a hook returns an `injectSteps` payload — killing the chat session ("Failed to fetch"). The plugin no longer registers any hooks; `install-plugin` removes stale `hooks.json` from older installs, and `agy-byom hook session-start` is a `{}` no-op for backward compatibility. Status lives in the Studio UI and MCP tools.
+- **Sidecar BYOM Studio (`plugin/sidecars/byom_studio/`):** giao diện tiếng Việt 5 tab nằm gọn trong khung phụ IDE (`Tổng quan`, `Nhà cung cấp & API`, `Định tuyến & An toàn`, `Luồng yêu cầu`, `Đồng bộ Antigravity`).
+- **Máy chủ MCP (`plugin/mcp_config.json`):** cung cấp 3 công cụ chỉ đọc `byom_status`, `byom_stats` và `byom_routes`.
+- **Không dùng lifecycle hook:** tránh lỗi crash của LS 2.5.x với `SessionStart`; mọi thông tin trạng thái được hiển thị qua BYOM Studio và MCP.
 
 ---
 
-## 3. Security Model
+## 3. Mô hình bảo mật
 
-| Layer | Control | Implementation |
+| Lớp | Kiểm soát | Triển khai |
 |---|---|---|
-| Network Bind | Loopback-only (`127.0.0.1`, `localhost`, `::1`); `0.0.0.0` rejected on both `Save()` and `Load()` | `internal/config/validate.go`, `store.go` |
-| Admin API (`/api/v1/*`) | Loopback `Host` validation (DNS rebinding defense), `Sec-Fetch-Site: cross-site` block, `Origin` allowlist, JSON `Content-Type` check on mutations, `POST` required on state-changing routes | `internal/server/api.go`, `server.go` |
-| Outbound SSRF | Remote URLs require `https://`; cloud metadata / link-local hosts blocked; `CheckRedirect` re-validates every hop, blocks pivots to loopback/private IPs, and strips credentials cross-host | `internal/config/validate.go`, `server.go` |
-| Secret Hygiene | `SecretString` masks API keys; `ProviderConfig.MarshalJSON` masks all `CustomHeaders`; `0600` vault in `0700` dir with atomic writes and symlink rejection | `internal/config/secret.go`, `types.go`, `store.go` |
-| Telemetry Privacy | Prompts are never persisted; `sanitizeTelemetryError` redacts/strips upstream HTTP 4xx/5xx body echoes before saving `metrics.json` | `internal/server/proxy.go`, `internal/telemetry/store.go` |
+| Gắn mạng | Chỉ lắng nghe loopback (`127.0.0.1`, `localhost`, `::1`); từ chối `0.0.0.0` cả khi Đọc & Lưu | `internal/config/validate.go`, `store.go` |
+| Admin API (`/api/v1/*`) | Kiểm tra `Host` loopback, chặn `Sec-Fetch-Site: cross-site`, lọc `Origin`, bắt buộc JSON & `POST` khi ghi | `internal/server/api.go`, `server.go` |
+| Chống SSRF đầu ra | Máy chủ từ xa bắt buộc `https://`; chặn metadata đám mây & IP link-local; `CheckRedirect` kiểm tra lại từng bước và gỡ bí mật khi đổi host | `internal/config/validate.go`, `server.go` |
+| Bảo vệ khóa bí mật | `SecretString` che API key; che `CustomHeaders`; ghi nguyên tử quyền `0600` và từ chối symlink | `internal/config/secret.go`, `types.go`, `store.go` |
+| Riêng tư giám sát | Không lưu nội dung prompt; lọc sạch phần phản hồi lỗi upstream trước khi lưu `metrics.json` | `internal/server/proxy.go`, `internal/telemetry/store.go` |
